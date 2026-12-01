@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contrails from the Ground Up - Robert Pless</title>
+<meta name="description" content="Calibrated webcams, airplanes and the air at cruise altitude: what a network of thousands of calibrated webcams shows about where airplanes make contrails.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://pless.github.io/style.css">
+<style>
+  .content figure { margin: 1.1em 0 1.4em; }
+  .content figure img { display: block; width: 100%; height: auto; border: 1px solid #9a9a9a; background: #fff; }
+  .content figcaption { font-size: 0.92rem; color: var(--muted); margin-top: 0.45em; }
+  .lede { font-size: 1.02rem; color: var(--muted); margin: -0.2em 0 1em; }
+  .links a { white-space: nowrap; }
+  table.numbers { border-collapse: collapse; width: 100%; margin: 0.6em 0 1em; font-size: 0.95rem; }
+  table.numbers th, table.numbers td { text-align: left; padding: 5px 8px; border-bottom: 1px solid #b8b8b8; vertical-align: top; }
+  table.numbers th { color: var(--subheading); font-weight: bold; }
+  table.numbers td:last-child { white-space: nowrap; }
+  .note { font-size: 0.9rem; color: var(--muted); }
+  @media (max-width: 700px) { table.numbers td:last-child { white-space: normal; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<div class="page">
+<header class="sidebar">
+  <div class="card profile">
+    <img class="portrait" src="https://pless.github.io/webImages/pless-280.jpg" width="140" height="145" alt="Robert Pless">
+    <h1 class="name">Robert Pless</h1>
+    <p>Patrick and Donna Martin Professor and<br> Chair of Computer Science</p>
+    <p>George Washington University</p>
+  </div>
+  <nav class="card site-menu" aria-label="Site menu">
+    <ul>
+      <li><a href="https://pless.github.io/">home</a></li>
+      <li><a href="https://pless.github.io/people.html">students</a></li>
+      <li><a href="https://pless.github.io/publications.html">publications</a></li>
+      <li><a href="https://pless.github.io/contrail-tracks/">contrail examples</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main class="card content" id="content">
+<h2>Contrails from the Ground Up</h2>
+<p class="lede">What a network of calibrated webcams shows about where airplanes make contrails. Work from October and November 2026.</p>
+
+<p>Contrails are thought to cause a large part of the climate impact of aviation, and many of them could be avoided by small changes in flight altitude. This only works if we know where the air will make contrails, and both forecasts and satellites have a hard time saying this precisely. Our approach is to treat the many public webcams that look at the sky as calibrated measurement instruments. Once a camera is calibrated, every airplane that crosses its view becomes a probe of the air, because ADS-B tells us exactly where that airplane was and how high it flew. This page collects what we have built so far, with example images.</p>
+
+<h2>A network of calibrated cameras</h2>
+<p>Our camera records now hold more than 4,000 calibrated webcams, about 2,600 in North America and 1,300 in Europe. An agent-driven pipeline calibrates the cameras from the stars, the sun, the moon or the skyline. It also models when each camera takes its pictures, because a picture that is a minute off puts an airplane about 15 kilometers from where it was. A simple and independent test of these calibrations is the International Space Station. Its orbit is known, so each calibrated camera predicts the line that the ISS should draw across its sky, and we find the ISS on that line in 126 pictures from 92 cameras.</p>
+<figure>
+  <img src="img/iss_triptych.jpg" alt="The International Space Station as a bright dot in three webcam pictures, each with its predicted track drawn in">
+  <figcaption>The ISS seen by three calibrated cameras: a tourist stream in Chicago, a weather station in Valencia and a wildfire camera near San Diego. In each picture the dot lies within 0.02 degrees of the track that the orbit and the camera model predict. These cameras were not calibrated with the ISS, so the match tests the calibration.</figcaption>
+</figure>
+
+<h2>Contrails and the airplanes that made them</h2>
+<p>Our WACV 2027 paper (to appear) shows that existing calibration techniques and image analysis tools can be put together into a working approach for in-the-wild webcams. We calibrate a camera, project the ADS-B tracks of passing airplanes into the image, and then detect each contrail and attribute it to the flight that made it. Because each flight broadcasts its altitude, each camera becomes a sensor for the altitudes where contrails form. The paper also introduces <a href="https://huggingface.co/datasets/vasha/gmac">G-MAC</a>, an expert-annotated benchmark of contrail attribution over 21 days and three cameras.</p>
+<figure>
+  <img src="img/DAL75_best_contrail.jpg" alt="A long white contrail across a blue sky with a ring at the airplane position">
+  <figcaption>Delta flight DAL75 (an Airbus A330-900 at 38,000 feet) seen from Windsor Mill, Maryland, on 1 November 2026. The contrail runs almost 2,000 pixels along the line that the ADS-B track and the camera model predict. Its head sits about 2.5 seconds ahead of the ring, and that small gap is a measurement of when the camera really took the picture.</figcaption>
+</figure>
+
+<h2>Following one flight across many cameras</h2>
+<p>A single camera sees a contrail for a few minutes. To capture more of its life, we pick live flights that the forecast says will cross contrail-forming air in view of many calibrated cameras, and we plan which views each flight will pass and when. We then capture those views and find the airplane and its contrail in each picture. Between mid-October and mid-November we followed flights over eastern Spain, California and the US East Coast, and we checked 23 of them by eye, most of them seen in several cameras.</p>
+<figure>
+  <img src="img/ANA6_39000ft.jpg" alt="A map of the California coast with an airplane track and six webcam pictures of the airplane">
+  <figcaption>ANA flight 6 (a Boeing 787-9 at 39,000 feet) on 24 October 2026, seen in six calibrated cameras from Mendocino to Monterey. The map shows the track and the part of it that each camera sees. The red ring marks where ADS-B and the camera model put the airplane, and the airplane appears inside the ring.</figcaption>
+</figure>
+<figure>
+  <img src="img/AFR132_castellon.jpg" alt="A map of the Castellon coast with an airplane track and webcam pictures of its contrail">
+  <figcaption>Air France 132 (a Boeing 777-200 at 37,000 feet) over Castellón, Spain, on 16 October 2026. Its contrail stayed for more than 15 minutes and was photographed by about twenty weather-station webcams, many of them in the same second, which makes it our best case for measurement in 3-D.</figcaption>
+</figure>
+
+<h2>Contrails in 3-D, and over time</h2>
+<p>When several cameras photograph the same contrail, the contrail can be triangulated. For AFR132, 17 camera pairs put the contrail a median of 175 meters above the airplane's GPS altitude. This is close enough to tell flight levels apart, although we do not yet know the cause of the offset. We then fit one model of the contrail to every picture at once: the airplane lays the contrail along its ADS-B track, one wind carries it, and its cross-section grows with age. Because the model knows where the contrail was at each moment, pictures from different cameras need not be taken at the same time. Fitting 53 pictures from 14 cameras gives the wind across the track and a contrail that is a flat ribbon a few hundred meters wide.</p>
+<figure>
+  <img src="img/AFR132_3d_from_above.jpg" alt="A 3-D plot seen from above: an airplane track in red and colored contrail lines drifting to its east">
+  <figcaption>The contrail of AFR132 in 3-D, seen from above. Each colored line is the contrail as one camera measured it at one moment, and the red line is the airplane's track. Over 15 minutes the contrail drifts east of the track, and that drift is the wind at 12 km. <span class="links">Interactive views: <a href="https://pless.github.io/contrail-tracks/AFR132_contrail_3d">3-D, measured pieces</a> and <a href="https://pless.github.io/contrail-tracks/AFR132_contrail_4d">4-D model, animated</a>.</span></figcaption>
+</figure>
+
+<h2>Winds aloft and contrail forecasts</h2>
+<p>Because we know which airplane made a contrail, the drift of the contrail measures the wind at flight level. On our first test day, over Brno, 24 contrails gave winds that agree with the ECMWF and GFS forecasts, and with the median of nearby aircraft reports, to about 1.5 m/s. We also compare forecasts of contrail-forming air with what the cameras see, both the ECMWF forecast and the CoCiP predictions of contrails.org, which we draw into the pictures. This offers a simple way to see where the forecasts are right and where they are not.</p>
+
+<h2>Where things stand</h2>
+<table class="numbers">
+  <tr><th>What</th><th>Data</th><th>Value</th></tr>
+  <tr><td>Calibrated webcams</td><td>camera records of 2 November 2026</td><td>4,018</td></tr>
+  <tr><td>ISS found on its predicted track</td><td>sightings, November 2026</td><td>126 pictures, 92 cameras</td></tr>
+  <tr><td>Distance of the ISS from its predicted track</td><td>the same 126 pictures</td><td>median 0.06&deg;</td></tr>
+  <tr><td>Flights followed and checked by eye</td><td>flight following, 15 October to 16 November</td><td>23</td></tr>
+  <tr><td>Contrail height minus GPS altitude</td><td>AFR132, 17 camera pairs</td><td>median +175 m</td></tr>
+  <tr><td>Wind across the track from the 4-D model</td><td>AFR132, 53 pictures, 14 cameras</td><td>4.4 &plusmn; 0.6 m/s (forecast 8.2)</td></tr>
+  <tr><td>Winds from contrail drift against forecasts and aircraft</td><td>Brno, 24 contrails</td><td>within about 1.5 m/s</td></tr>
+</table>
+
+<h2>What is not done yet</h2>
+<p>Our cases are still few. About two dozen flights are seen in several cameras, and a convincing study of contrail avoidance needs hundreds. We have not yet linked the cameras to satellite imagery, which follows a contrail over its later life and over large areas. We have also not yet asked what an avoidance advisory would have said for each of our cases. The 4-D model is young as well: it fits most cameras to a few tenths of a degree, but it still wants older contrail to rise faster than is physical. We believe this means that the wind varies along the route more than one number allows. We think these are the natural next steps, because the cameras give exactly what satellites and forecasts lack: which airplane made each contrail, at what altitude, and within minutes of its formation.</p>
+
+<p class="note">The pictures come from public webcams, and we show them here for discussion; please do not redistribute them. More examples are on the <a href="https://pless.github.io/contrail-tracks/">contrail examples page</a>.</p>
+</main>
+</div>
+</body>
+</html>

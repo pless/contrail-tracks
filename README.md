@@ -4,6 +4,8 @@ A best-of from the worldscope webcam network (October–November 2026). Each cam
 
 Robert Pless, George Washington University. Shared for discussion; please do not redistribute the pictures.
 
+**Overview of the project, with these examples: [Contrails from the Ground Up](https://pless.github.io/contrail-tracks/contrails)**
+
 ## The ISS in calibrated webcams
 
 ![ISS in three webcams](img/iss_triptych.jpg)
