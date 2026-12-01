@@ -6,6 +6,8 @@ Robert Pless, George Washington University. Shared for discussion; please do not
 
 **Overview of the project, with these examples: [Contrails from the Ground Up](https://pless.github.io/contrail-tracks/contrails)**
 
+**Every calibrated camera in South Dakota, 1 December 2026: [South Dakota Skies](https://pless.github.io/contrail-tracks/southdakota)**
+
 ## The ISS in calibrated webcams
 
 ![ISS in three webcams](img/iss_triptych.jpg)
