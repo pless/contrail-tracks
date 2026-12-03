@@ -8,6 +8,8 @@ Robert Pless, George Washington University. Shared for discussion; please do not
 
 **Every calibrated camera in South Dakota, 1 December 2026: [South Dakota Skies](https://pless.github.io/contrail-tracks/southdakota)**
 
+**The sky over South Dakota from all its webcams, one map every 5 minutes, with the aircraft and the cloud layer that fits the cameras best: [by day, 1 December 2026](https://pless.github.io/contrail-tracks/sky-maps/southdakota-day/)** ([data](https://github.com/pless/contrail-tracks/tree/main/sky-maps/southdakota-day/data))
+
 ## The ISS in calibrated webcams
 
 ![ISS in three webcams](img/iss_triptych.jpg)
