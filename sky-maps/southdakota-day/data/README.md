@@ -6,7 +6,8 @@ Robert Pless, George Washington University. They are shared for discussion. Plea
 ## What the page shows
 
 - 146 calibrated webcams in South Dakota look up at the sky: 145 cameras of the South Dakota Mesonet (South Dakota State University) and 1 KELOLAND webcam.
-- The capture runs from 18:38 to 20:43 UTC, and the page has one map every 5 minutes (26 maps).
+- The capture runs from 18:38 to 20:43 UTC, and the page has one map every 5 minutes (26 maps). The cameras send a new picture every 5 minutes.
+- The aircraft move every minute (126 steps). Between two maps, each aircraft is on the nearer map, where the cameras of that map would show it at that minute. So an aircraft can be up to 2.5 minutes ahead of or behind the clouds of its map. An airplane shape marks each aircraft and points where it flies.
 - Each map puts the sky on one level surface:
   - at 11 km, as assumed;
   - at 8.61 km, the height where the cameras agree best.
@@ -19,9 +20,9 @@ Robert Pless, George Washington University. They are shared for discussion. Plea
 | `index.html` | The page. All its numbers are also in `frames.json`. |
 | `frames/HHMM.webp`, `frames/HHMM_true.webp` | The map at 11 km at HH:MM UTC: brightness against the camera's clear sky, and true colour. One pixel is one cell of 250 m, north is up. `frames.json` gives the corners (`extent_lon_lat`: west, east, south, north). |
 | `frames/HHMM_layer.webp`, `frames/HHMM_layer_true.webp` | The same map at the best-fit height, 8.61 km. The corners are in `frames.json` under `layer.extent_lon_lat`. |
-| `frames.json` | Each map's time, cameras, coverage and aircraft (positions on the map, line test), and the borders and the camera sites. `layer` holds the height fit that the page draws. |
+| `frames.json` | Each map's time, cameras, coverage and aircraft (positions on the map, line test, heading), and the borders and the camera sites. `layer` holds the height fit that the page draws. `steps` holds the slider's steps, one a minute: the map that each step shows (`k`) and, between maps, the aircraft (`ac`, and `lac` on the 8.61 km layer). Each map's own step is its `s`. An aircraft of a step: index in `planes`, altitude band, flight level, latitude, longitude, 1 when a camera of the map shows it, heading (degrees from north), and its expected contrail as latitude-longitude pairs, one every 30 s. |
 | `planes/` | Close-ups of the aircraft in the camera pictures. `HEX_line.webp` is the best line test. |
-| `sky.mp4`, `sky_layer.mp4` | The maps as movies, at 11 km and at 8.61 km. |
+| `sky.mp4`, `sky_layer.mp4` | The maps as movies, at 11 km and at 8.61 km, with one frame a minute. |
 | `data/layer.json` | The height fit (see below). |
 | `data/layer_band1-8.json`, `data/layer_el20.json` | The same fit with other settings, to test it: details of 1-8 km instead of 0.5-4 km (best height 8.97 km), and only views 20° or more above the horizon (8.82 km). These two keep the older rule of 2,000 km² of overlap. |
 | `data/adsb_southdakota.jsonl.gz`, `.summary.json` | ADS-B positions in 41.0-47.5° N, 106.0-94.5° W, 17:40-20:55 UTC, 15,000 ft and higher, from the adsb.lol daily history (ODbL 1.0). Aircraft whose owners opted out of public display (PIA, LADD) are removed. |
