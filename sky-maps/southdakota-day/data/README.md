@@ -12,6 +12,7 @@ Robert Pless, George Washington University. They are shared for discussion. Plea
   - at 11 km, as assumed;
   - at 8.61 km, the height where the cameras agree best.
 - Each point of a map comes from the camera that sees it most steeply. Each picture is divided by its camera's clear sky, so that clouds and contrails stand out.
+- A menu puts a satellite picture over the map: GOES-East or GOES-West, in true colour, in the 1.37 µm cirrus band, or as the difference of two infrared bands (10.3 − 12.3 µm), where thin ice cloud and contrails show bright. A slider blends it with the camera map. The satellite does not correct for height, so its clouds lie 13 to 21 km from the same clouds on the camera map (see below).
 
 ## Files
 
@@ -20,6 +21,7 @@ Robert Pless, George Washington University. They are shared for discussion. Plea
 | `index.html` | The page. All its numbers are also in `frames.json`. |
 | `frames/HHMM.webp`, `frames/HHMM_true.webp` | The map at 11 km at HH:MM UTC: brightness against the camera's clear sky, and true colour. One pixel is one cell of 250 m, north is up. `frames.json` gives the corners (`extent_lon_lat`: west, east, south, north). |
 | `frames/HHMM_layer.webp`, `frames/HHMM_layer_true.webp` | The same map at the best-fit height, 8.61 km. The corners are in `frames.json` under `layer.extent_lon_lat`. |
+| `frames/<scan>_east_<kind>.webp`, `frames/<scan>_west_<kind>.webp` | The GOES-East (GOES-19) and GOES-West (GOES-18) scan nearest each map. `<scan>` is the scan start (UTC), and `<kind>` is `true` (true colour), `cirrus` (1.37 µm) or `btd` (10.3 − 12.3 µm). North up, 500 m a pixel, transparent where the satellite has no data. `frames.json` gives the corners under `goes.extent_lon_lat` and the picture of each map under `goes.files`. |
 | `frames.json` | Each map's time, cameras, coverage and aircraft (positions and tails, line test, heading), and the borders and the camera sites. `layer` holds the height fit that the page draws. `steps` holds the slider's steps, one a minute: the map that each step shows (`k`) and, between maps, the aircraft (`ac`, and `lac` on the 8.61 km layer). Each map's own step is its `s`. An aircraft of a step: index in `planes`, altitude band, flight level, latitude, longitude, 1 when a camera of the map has it in view, heading (degrees from north), and its tail (its own places over the last minute) as latitude-longitude pairs, one every 15 s. |
 | `planes/` | Close-ups of the aircraft in the camera pictures. `HEX_line.webp` is the best line test. |
 | `sky.mp4`, `sky_layer.mp4` | The maps as movies, at 11 km and at 8.61 km, with one frame a minute. |
@@ -56,10 +58,22 @@ Fields:
 - Each map's own best height is 7.9 to 8.7 km until 19:45 UTC. After that it is 8.6 to 10.4 km.
 - For western South Dakota at 19 UTC, the ECMWF IFS forecast gives air at ice saturation at 250 hPa (10.4 km) and 82% at 300 hPa (9.2 km). It also gives 47% high cloud. The cameras see the cloud from below, so a layer at 8.6-9.0 km fits the base of that moist air.
 
+## The satellite pictures
+
+- **Source:** NOAA GOES-19 (GOES-East, over 75° W) and GOES-18 (GOES-West, over 137° W). These are ABI Level 1b radiances of the CONUS sector, one scan every 5 minutes, from NOAA's public archive on AWS (`noaa-goes19`, `noaa-goes18`).
+- **Time:** each map shows the scan that reaches South Dakota nearest the map's time. A CONUS scan gets there about 30 s after it starts.
+- **True colour:** bands 1 (0.47 µm), 2 (0.64 µm) and 3 (0.86 µm). Green is 0.45 × red + 0.1 × near infrared + 0.45 × blue. Each band is divided by the sine of the sun's elevation (0.1 at least), then raised to the power 1/2.2.
+- **Cirrus band:** band 4 (1.37 µm), divided the same way. Black is 0 and white is 0.25 or more. Water vapour absorbs this band low in the air, so only high ice cloud shows.
+- **10.3 − 12.3 µm:** the brightness temperature of band 13 minus that of band 15. Black is −1 K or less and white is 5 K or more. Thin ice cloud and contrails show bright.
+- Pixels with a quality flag of 2 or 3 are left out (transparent).
+- **No correction for height (parallax):** each pixel is drawn where the satellite's line of sight meets the ground (the WGS84 ellipsoid). So a cloud shows moved away from the satellite. Over the middle of the map (44.4° N, 100.3° W), GOES-East shows a cloud at 8.61 km about 13 km to the north-west, and a cloud at 11 km about 17 km away. GOES-West shows them about 17 and 21 km to the north-east. The same cloud therefore lies that far apart on the satellite picture and on the camera map.
+- **Pixel size here:** GOES-East 0.6 × 0.9 km in the red band and 2.5 × 3.7 km in the infrared bands; GOES-West 0.8 × 1.1 km and 3.1 × 4.2 km. The pictures are resampled to 500 m (bilinear).
+- **Coverage:** GOES-West's CONUS sector ends near 100° W at these latitudes, so its pictures cover only the western half of the map (49%).
+
 ## Limits
 
 - The pictures of one map have release times within ±8 s of each other. But their real capture times are uncertain by up to about 2 minutes, because the cameras' delays are not measured. This blurs the agreement.
 - A single layer is a simplification: the clouds can be at more than one height.
 - The camera calibrations come from the worldscope camera records (release-2026-11-02).
 
-Pictures: SD Mesonet (South Dakota State University) and KELOLAND webcams; please do not redistribute. Aircraft: adsb.lol daily history, ODbL 1.0.
+Pictures: SD Mesonet (South Dakota State University) and KELOLAND webcams; please do not redistribute. Aircraft: adsb.lol daily history, ODbL 1.0. Satellite: NOAA GOES-19 and GOES-18 ABI, from NOAA's public archive.
