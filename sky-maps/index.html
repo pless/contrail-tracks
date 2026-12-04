@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sky maps from webcams</title>
+<meta name="robots" content="noindex">
+<style>
+  :root { --fg: #222; --muted: #555; --bg: #fff; --card: #f3f3f3; --acc: #1f6fd1; }
+  @media (prefers-color-scheme: dark) { :root { --fg: #ddd; --muted: #aaa; --bg: #121212; --card: #1e1e1e; --acc: #79b0ff; } }
+  body { margin: 0; font: 15px/1.45 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: var(--fg); background: var(--bg); }
+  main { max-width: 1200px; margin: 0 auto; padding: 0 16px 28px; box-sizing: border-box; }
+  h1 { font-size: 1.3rem; margin: 14px 0 4px; }
+  .lede { color: var(--muted); margin: 0 0 16px; max-width: 80ch; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+  .card { background: var(--card); border-radius: 8px; overflow: hidden; }
+  .card img { display: block; width: 100%; height: auto; aspect-ratio: 640 / 390; object-fit: contain; background: #282828; }
+  .card .txt { padding: 8px 12px 12px; }
+  .card h2 { font-size: 1.05rem; margin: 0 0 4px; }
+  .card h2 a { color: inherit; text-decoration: none; }
+  .card h2 a:hover { text-decoration: underline; }
+  .card p { margin: 0 0 6px; color: var(--muted); font-size: 0.9rem; }
+  .card .links a { color: var(--acc); margin-right: 14px; }
+  .notes { color: var(--muted); font-size: 0.92rem; margin-top: 22px; }
+  .notes a { color: var(--acc); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Sky maps from webcams</h1>
+  <p class="lede">Each page puts the pictures of many calibrated webcams on one map of the sky, with one map every 5 minutes. A slider moves through the day. Clouds and contrails are brighter than the clear sky. Where the page has aircraft, they fly over the map at their own ADS-B positions. The newest day is first.</p>
+  <div class="cards">
+<!--CARDS-->
+    <article class="card">
+      <a href="florida-2026-12-04/"><img src="thumbs/florida-2026-12-04.webp" alt="A mosaic of camera views of the sky over Florida" width="640" height="632" loading="lazy"></a>
+      <div class="txt">
+        <h2><a href="florida-2026-12-04/">Florida, 4 December 2026</a></h2>
+        <p>180 webcams, 16:22 to 19:57 UTC, 44 maps. Aircraft from ADS-B (adsb.fi). Satellite pictures from GOES-East. The first part of the day: the page will be made again with the whole capture.</p>
+        <p>Pictures: WeatherSTEM and Ambient Weather webcams.</p>
+        <p class="links"><a href="florida-2026-12-04/">Open the page</a><a href="https://github.com/pless/contrail-tracks/tree/main/sky-maps/florida-2026-12-04/data">Data and notes</a></p>
+      </div>
+    </article>
+    <article class="card">
+      <a href="southdakota-wyoming-2026-12-04/"><img src="thumbs/southdakota-wyoming-2026-12-04.webp" alt="A mosaic of camera views of the sky over South Dakota and north-east Wyoming" width="640" height="278" loading="lazy"></a>
+      <div class="txt">
+        <h2><a href="southdakota-wyoming-2026-12-04/">South Dakota and NE Wyoming, 4 December 2026</a></h2>
+        <p>194 webcams, 16:18 to 19:53 UTC, 44 maps. Aircraft from ADS-B (adsb.fi). Satellite pictures from GOES-East and GOES-West. The first part of the day: the page will be made again with the whole capture.</p>
+        <p>Pictures: SD Mesonet (South Dakota State University), Wyoming Mesonet (University of Wyoming) and KELOLAND webcams.</p>
+        <p class="links"><a href="southdakota-wyoming-2026-12-04/">Open the page</a><a href="https://github.com/pless/contrail-tracks/tree/main/sky-maps/southdakota-wyoming-2026-12-04/data">Data and notes</a></p>
+      </div>
+    </article>
+    <article class="card">
+      <a href="southdakota-moon/"><img src="thumbs/southdakota-moon.webp" alt="A mosaic of camera views of the sky over South Dakota at night" width="640" height="397" loading="lazy"></a>
+      <div class="txt">
+        <h2><a href="southdakota-moon/">South Dakota by moonlight, 2 December 2026</a></h2>
+        <p>146 webcams, 07:33 to 12:33 UTC, 61 maps. The cloud layer that fits the cameras best is at 10.74 km. No aircraft or satellite pictures.</p>
+        <p>Pictures: SD Mesonet (South Dakota State University) and KELOLAND webcams.</p>
+        <p class="links"><a href="southdakota-moon/">Open the page</a><a href="https://github.com/pless/contrail-tracks/tree/main/sky-maps/southdakota-moon/data">Data and notes</a></p>
+      </div>
+    </article>
+    <article class="card">
+      <a href="southdakota-day/"><img src="thumbs/southdakota-day.webp" alt="A mosaic of camera views of the sky over South Dakota by day" width="640" height="388" loading="lazy"></a>
+      <div class="txt">
+        <h2><a href="southdakota-day/">South Dakota by day, 1 December 2026</a></h2>
+        <p>146 webcams, 18:38 to 20:43 UTC, 26 maps. The cloud layer that fits the cameras best is at 8.61 km, and the page opens on it. Aircraft from ADS-B (adsb.lol history). Satellite pictures from GOES-East and GOES-West.</p>
+        <p>Pictures: SD Mesonet (South Dakota State University) and KELOLAND webcams.</p>
+        <p class="links"><a href="southdakota-day/">Open the page</a><a href="https://github.com/pless/contrail-tracks/tree/main/sky-maps/southdakota-day/data">Data and notes</a></p>
+      </div>
+    </article>
+  </div>
+  <p class="notes">Robert Pless, George Washington University. Shared for discussion; please do not redistribute the pictures. The camera calibrations come from the worldscope camera network. More examples: <a href="../">aircraft, contrails and the ISS in calibrated webcams</a>.</p>
+</main>
+</body>
+</html>
