@@ -10,7 +10,7 @@ Robert Pless, George Washington University. They are shared for discussion. Plea
 - The aircraft move every minute (126 steps). Between two maps, the page shows the nearer map, with each aircraft at its own place (ADS-B) at that minute. So an aircraft can be up to 2.5 minutes ahead of or behind the clouds of its map. An airplane shape marks each aircraft and points where it flies. A short dashed tail behind it is its track over the last minute. The map puts all clouds and contrails at one height, so a contrail lies under its airplane only when the aircraft flies near that height. A higher contrail shows nearer to the camera that sees it, and a lower one farther away.
 - Each map puts the sky on one level surface:
   - at 11 km, as assumed;
-  - at 8.61 km, the height where the cameras agree best.
+  - at 8.61 km, the height where the cameras agree best. The page opens on this one.
 - Each point of a map comes from the camera that sees it most steeply. Each picture is divided by its camera's clear sky, so that clouds and contrails stand out.
 - A menu puts a satellite picture over the map: GOES-East or GOES-West, in true colour, in the 1.37 µm cirrus band, or as the difference of two infrared bands (10.3 − 12.3 µm), where thin ice cloud and contrails show bright. A slider blends it with the camera map. The satellite does not correct for height, so its clouds lie 13 to 21 km from the same clouds on the camera map (see below).
 
