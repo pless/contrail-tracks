@@ -1,0 +1,24 @@
+{
+ "day": "2026-12-02",
+ "release": "v2026.12.02-planes-readsb-prod-0",
+ "source": "https://github.com/adsblol/globe_history_2026/releases/tag/v2026.12.02-planes-readsb-prod-0",
+ "licence": "ODbL 1.0 (adsb.lol)",
+ "box": [
+  41.0,
+  47.5,
+  -106.0,
+  -94.5
+ ],
+ "window_utc": [
+  "06:30",
+  "13:30"
+ ],
+ "min_alt_ft": 15000.0,
+ "minutes": 2.8,
+ "output": "adsb_southdakota_moon.jsonl.gz",
+ "traces": 72907,
+ "opted_out": 12431,
+ "aircraft_kept": 307,
+ "positions_kept": 44557,
+ "streamed_gb": 3.57
+}

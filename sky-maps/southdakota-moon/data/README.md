@@ -12,6 +12,7 @@ Robert Pless, George Washington University. They are shared for discussion. Plea
   - at 10.74 km, the height where the cameras agree best.
 - Each point comes from the camera that sees it most steeply, 25° or more from the moon. Each picture is divided by its camera's clear sky (the 25th percentile over the night). The true-colour maps are brightened 3 times.
 - A menu puts a satellite picture over the map, from GOES-East or GOES-West (added on 4 December 2026). It shows the 10.3 µm infrared, where cold high cloud shows white, or the difference of two infrared bands (10.3 − 12.3 µm), where thin ice cloud and contrails show bright. Both work at night. A slider blends the picture with the camera map.
+- The aircraft move every minute (301 steps; added on 4 December 2026). Between two maps, the page shows the nearer map, with each aircraft at its own place (ADS-B) at that minute. So an aircraft can be up to 2.5 minutes ahead of or behind the clouds of its map. An airplane shape marks each aircraft and points where it flies. A short dashed tail behind it is its track over the last minute. A faint airplane: no camera of the map has it in view.
 
 ## Stars
 
@@ -75,6 +76,15 @@ The fields are the same as by day. In addition, `stars` and `smooth_px` give the
 - The ECMWF IFS forecast for 07-13 UTC has humid air at 250-200 hPa (10.4-11.8 km) with 52-100% high cloud. In the west it also has humid air at 500 hPa (5.6 km), with up to 22% mid cloud.
 - So the night has two cloud layers. One fixed layer finds the upper one. The lower one is near the bottom of the heights that this network can test.
 
+## The aircraft
+
+- **Source:** the adsb.lol daily history of 2 December 2026 (release `v2026.12.02-planes-readsb-prod-0`, ODbL 1.0). It has 307 aircraft at 15,000 ft and higher in 41.0-47.5° N, 106.0-94.5° W, from 06:30 to 13:30 UTC. 112 of them crossed the maps, 5 to 17 on a map (10 in the median map). About a third of them are cargo flights.
+- Aircraft whose owners opted out of public display (PIA, LADD) are removed.
+- **Wind** (for the line test and the close-ups): the median report of nearby aircraft for 47% of the points (335 reports from 52 aircraft), else the ECMWF IFS forecast (51%), else reports from farther away (1%).
+- **Line test:** by night it leaves out views within 25° of the moon, as the maps do. It tested 89 aircraft and found no contrail: a line counts from z 15, and the best z is 13.8. So the page has no contrail lines.
+- But the close-ups show some contrails by moonlight. For example: FDX5230 at 10:08 UTC (Gettysburg W cam 2, z 13.2) and UPS982 at 11:13 UTC (Antelope cam 2, z 11.0). The same contrail probably gives a lower z by night, because the night pictures are noisier and a moonlit contrail is faint.
+- In one close-up (VIR24M at 09:23 UTC, Wessington cam 2), a bright point lies at the head of the contrail. It is probably the aircraft's own lights.
+
 ## The satellite pictures
 
 - **Source:** NOAA GOES-19 (GOES-East, over 75° W) and GOES-18 (GOES-West, over 137° W). These are ABI Level 1b radiances of the CONUS sector, one scan every 5 minutes, from NOAA's public archive on AWS (`noaa-goes19`, `noaa-goes18`).
@@ -100,10 +110,12 @@ What they show, at a first look:
 | `frames/HHMM.webp`, `frames/HHMM_true.webp` | The map at 11 km at HH:MM UTC: brightness against clear sky, and true colour. One pixel is one cell of 250 m, north is up. `frames.json` gives the corners (`extent_lon_lat`: west, east, south, north). |
 | `frames/HHMM_layer.webp`, `frames/HHMM_layer_true.webp` | The same map at 10.74 km. The corners are under `layer.extent_lon_lat`. |
 | `frames/<scan>_east_<kind>.webp`, `frames/<scan>_west_<kind>.webp` | The GOES-East (GOES-19) and GOES-West (GOES-18) scan nearest each map. `<scan>` is the scan start (UTC), and `<kind>` is `ir` (10.3 µm) or `btd` (10.3 − 12.3 µm). North up, 500 m a pixel, transparent where the satellite has no data. `frames.json` gives the corners under `goes.extent_lon_lat` and the picture of each map under `goes.files`. |
-| `frames.json` | Each map's time, cameras and coverage; borders; camera sites; the height fit (`layer`); the satellite pictures (`goes`). |
-| `sky.mp4`, `sky_layer.mp4` | The maps as movies, at 11 km and at 10.74 km. |
+| `frames.json` | Each map's time, cameras, coverage and aircraft (positions and tails, line test, heading); borders; camera sites; the height fit (`layer`); the satellite pictures (`goes`). `steps` holds the slider's steps, one a minute: the map that each step shows (`k`) and, between maps, the aircraft (`ac`, and `lac` on the 10.74 km layer). Each map's own step is its `s`. An aircraft of a step: index in `planes`, altitude band, flight level, latitude, longitude, 1 when a camera of the map has it in view, heading (degrees from north), and its tail (its own places over the last minute) as latitude-longitude pairs, one every 15 s. |
+| `planes/` | Close-ups of the aircraft in the camera pictures. `HEX_line.webp` is the best line test. |
+| `sky.mp4`, `sky_layer.mp4` | The maps as movies, at 11 km and at 10.74 km, with one frame a minute and the aircraft. |
 | `data/layer_lineopen.json` | The height fit of the page. |
 | `data/layer_*_cmp.json` | The comparison of the star filters (`layer_cmp.json`: no filter). |
+| `data/adsb_southdakota_moon.jsonl.gz`, `.summary.json` | ADS-B positions in 41.0-47.5° N, 106.0-94.5° W, 06:30-13:30 UTC, 15,000 ft and higher, from the adsb.lol daily history (ODbL 1.0). Aircraft whose owners opted out of public display (PIA, LADD) are removed. |
 
 ## Limits
 
@@ -111,4 +123,4 @@ What they show, at a first look:
 - Moonlight is faint, and near moonrise and dawn the sky brightness changes fast.
 - The camera calibrations come from the worldscope camera records (release-2026-11-02).
 
-Pictures: SD Mesonet (South Dakota State University) and KELOLAND webcams; please do not redistribute. Satellite: NOAA GOES-19 and GOES-18 ABI, from NOAA's public archive.
+Pictures: SD Mesonet (South Dakota State University) and KELOLAND webcams; please do not redistribute. Aircraft: adsb.lol daily history, ODbL 1.0. Satellite: NOAA GOES-19 and GOES-18 ABI, from NOAA's public archive.
