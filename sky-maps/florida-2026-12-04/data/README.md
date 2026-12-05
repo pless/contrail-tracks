@@ -5,7 +5,7 @@ Robert Pless, George Washington University. They are shared for discussion. Plea
 
 ## What the page shows
 
-- 179 calibrated webcams in Florida look up at the sky: 172 WeatherSTEM cameras and 7 Ambient Weather cameras. One more WeatherSTEM camera (FSWN Highlands Lake Placid) is left out of the maps, because it now sends pictures of 1280 × 720 pixels and its calibration is for 1920 × 1080.
+- 180 calibrated webcams in Florida look up at the sky: 173 WeatherSTEM cameras and 7 Ambient Weather cameras. One WeatherSTEM camera (FSWN Highlands Lake Placid) is left out of the maps, because it now sends pictures of 1280 × 720 pixels and its calibration is for 1920 × 1080.
 - The page has one map every 5 minutes, from 16:22 to 21:57 UTC (68 maps). A map uses each camera's picture nearest its time, if that picture is within 200 s of it.
   - The cameras send a new picture about every minute.
   - WeatherSTEM allows one request a second for its whole service, so the capture took a picture from each WeatherSTEM camera about every 3 minutes.
@@ -14,9 +14,13 @@ Robert Pless, George Washington University. They are shared for discussion. Plea
   - **11 km**, near cruise height. It suits contrails and cirrus. Low clouds land much too far from their cameras on it: a cloud at 1.75 km seen 20° above the horizon lies 5 km from its camera, but on the 11 km surface it lands 30 km away.
 - At 1.75 km and 10° or more of elevation, a camera sees the layer only out to about 10 km. So the 1.75 km maps cover only about 1% of the box, as small patches around the cameras.
 - The aircraft move every minute (335 steps). Between two maps, the page shows the nearer map, with each aircraft at its own place (ADS-B) at that minute. So an aircraft can be up to 2.5 minutes ahead of or behind the clouds of its map. An airplane shape marks each aircraft and points where it flies. A short dashed tail behind it is its track over the last minute. A faint airplane: no camera of the map has it in view. A contrail lies under its airplane only when the aircraft flies near the height of the surface.
+- **White lines with a dark edge** are contrails that the line test found (see the page's notes): 101 lines from 93 aircraft, in 50 of the 68 maps.
+  - Each line is the line found in one camera picture, projected to the height of the aircraft that made it (ADS-B). So it lies in its own place on both surfaces, and it does not move when the surface changes.
+  - A line shows only the part that the test checked: up to the aircraft's last 3 minutes, at the time of that picture.
+  - About 1 line in 5 that the test finds is not a contrail. Here, 8 of the 101 lines belong to aircraft below FL250 (17,200 to 24,900 ft). The air over Florida is normally too warm for contrails at those heights, so these lines are probably cloud edges.
 - Each point of a map comes from the camera that sees it most steeply. Each picture is divided by its camera's clear sky, so that clouds and contrails stand out. The true-colour switch shows the pictures as they are.
 - White lines are state borders and coastlines.
-- A menu puts a GOES-East satellite picture over the map. It shows true colour, the 1.37 µm cirrus band, or the difference of two infrared bands (10.3 − 12.3 µm), where thin ice cloud and contrails show bright. A slider blends it with the camera map. GOES-West's 5-minute sector does not reach Florida.
+- A menu puts a GOES-East satellite picture over the map. It shows true colour, the 1.37 µm cirrus band, the difference of two infrared bands (10.3 − 12.3 µm), where thin ice cloud and contrails show bright, or the 10.3 µm infrared, where cold high cloud shows white. A slider blends it with the camera map. GOES-West's 5-minute sector does not reach Florida.
 
 ## Files
 
@@ -25,10 +29,10 @@ Robert Pless, George Washington University. They are shared for discussion. Plea
 | `index.html` | The page. All its numbers are also in `frames.json`. |
 | `frames/HHMM.webp`, `frames/HHMM_true.webp` | The map at 11 km at HH:MM UTC: brightness against the camera's clear sky, and true colour. One pixel is one cell of 500 m, north is up. `frames.json` gives the corners (`extent_lon_lat`: west, east, south, north). |
 | `frames/HHMM_layer.webp`, `frames/HHMM_layer_true.webp` | The same map at 1.75 km. The corners are in `frames.json` under `layer.extent_lon_lat`. |
-| `frames/<scan>_east_<kind>.webp` | The GOES-East (GOES-19) scan nearest each map. `<scan>` is the scan start (UTC), and `<kind>` is `true` (true colour), `cirrus` (1.37 µm) or `btd` (10.3 − 12.3 µm). North up, 500 m a pixel. `frames.json` gives the corners under `goes.extent_lon_lat` and the picture of each map under `goes.files`. |
-| `frames.json` | Each map's time, cameras, coverage and aircraft (positions and tails, line test, heading), and the borders and the camera sites. `layer` holds the height fit that the page draws. `steps` holds the slider's steps, one a minute: the map that each step shows (`k`) and, between maps, the aircraft (`ac`, and `lac` on the 1.75 km layer). Each map's own step is its `s`. An aircraft of a step: index in `planes`, altitude band, flight level, latitude, longitude, 1 when a camera of the map has it in view, heading (degrees from north), and its tail (its own places over the last minute) as latitude-longitude pairs, one every 15 s. |
+| `frames/<scan>_east_<kind>.webp` | The GOES-East (GOES-19) scan nearest each map. `<scan>` is the scan start (UTC), and `<kind>` is `true` (true colour), `cirrus` (1.37 µm), `btd` (10.3 − 12.3 µm) or `ir` (10.3 µm). North up, 500 m a pixel. `frames.json` gives the corners under `goes.extent_lon_lat` and the picture of each map under `goes.files`. |
+| `frames.json` | Each map's time, cameras, coverage and aircraft (positions and tails, line test, heading), and the borders and the camera sites. `layer` holds the height fit that the page draws. `ct` holds each map's contrail lines: aircraft, height (ft), the line as latitude-longitude pairs, the camera, the picture's time and the line test's z. `steps` holds the slider's steps, one a minute: the map that each step shows (`k`) and, between maps, the aircraft (`ac`, and `lac` on the 1.75 km layer). Each map's own step is its `s`. An aircraft of a step: index in `planes`, altitude band, flight level, latitude, longitude, 1 when a camera of the map has it in view, heading (degrees from north), and its tail (its own places over the last minute) as latitude-longitude pairs, one every 15 s. |
 | `planes/` | Close-ups of the aircraft in the camera pictures. `HEX_line.webp` is the best line test. |
-| `sky.mp4`, `sky_layer.mp4` | The maps as movies, at 11 km and at 1.75 km, with one frame a minute. |
+| `sky.mp4`, `sky_layer.mp4` | The maps as movies, at 11 km and at 1.75 km, with one frame a minute and the contrail lines. |
 | `data/layer_low.json` | The height fit (see below). |
 
 ## The height fit (`data/layer_low.json`)
@@ -71,6 +75,7 @@ So the cloud bases rose through the afternoon, as the cameras' heights do, but t
 - **True colour:** bands 1 (0.47 µm), 2 (0.64 µm) and 3 (0.86 µm). Green is 0.45 × red + 0.1 × near infrared + 0.45 × blue. Each band is divided by the sine of the sun's elevation (0.1 at least), then raised to the power 1/2.2.
 - **Cirrus band:** band 4 (1.37 µm), divided the same way. Black is 0 and white is 0.25 or more. Water vapour absorbs this band low in the air, so only high ice cloud shows.
 - **10.3 − 12.3 µm:** the brightness temperature of band 13 minus that of band 15. Black is −1 K or less and white is 5 K or more. Thin ice cloud and contrails show bright.
+- **10.3 µm infrared:** the brightness temperature of band 13. Black is 300 K or warmer and white is 210 K or colder. High cloud is cold, so it shows white. Low cumulus are nearly as warm as the ground here, so they show only faintly.
 - Pixels with a quality flag of 2 or 3 are left out (transparent).
 - **No correction for height (parallax):** each pixel is drawn where the satellite's line of sight meets the ground (the WGS84 ellipsoid). So a cloud shows moved away from the satellite. Over the middle of the map, GOES-East shows a cloud 1.75 km up about 1 km to the north, and a cloud 11 km up about 7 km to the north.
 - **Pixel size here:** 0.5 × 0.6 km in the red band and 2.1 × 2.5 km in the infrared bands. The pictures are resampled to 500 m (bilinear).
