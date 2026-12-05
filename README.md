@@ -8,7 +8,7 @@ Robert Pless, George Washington University. Shared for discussion; please do not
 
 **Every calibrated camera in South Dakota, 1 December 2026: [South Dakota Skies](https://pless.github.io/contrail-tracks/southdakota)**
 
-**Sky maps: the sky from many webcams at once, one map every 5 minutes, with the aircraft and (by day) the GOES satellite pictures. [All the days](https://pless.github.io/contrail-tracks/sky-maps/)**: South Dakota on 1, 2 and 4 December 2026 (with NE Wyoming on the 4th), and Florida on 4 December 2026. Each page has its data and notes.
+**Sky maps: the sky from many webcams at once, one map every 5 minutes, with the aircraft and (by day) the GOES satellite pictures. [All the days](https://pless.github.io/contrail-tracks/sky-maps/)**: South Dakota on 1, 2 and 4 December 2026 (with NE Wyoming on the 4th), Florida on 4 December 2026, and eastern Spain on 5 December 2026. Each page has its data and notes.
 
 ## The ISS in calibrated webcams
 
