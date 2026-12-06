@@ -11,6 +11,7 @@ Robert Pless, George Washington University. They are shared for discussion. Plea
 - Each map puts the sky on one level surface:
   - at 11 km, as assumed;
   - at 8.61 km, the height where the cameras agree best. The page opens on this one.
+- A third choice of the switch (added on 6 December 2026) gives each tile of 50 × 50 km its own height in each map (see "Tiles of 50 km" below).
 - Each point of a map comes from the camera that sees it most steeply. Each picture is divided by its camera's clear sky, so that clouds and contrails stand out.
 - A menu puts a satellite picture over the map: GOES-East or GOES-West, in true colour, in the 1.37 µm cirrus band, or as the difference of two infrared bands (10.3 − 12.3 µm), where thin ice cloud and contrails show bright. A slider blends it with the camera map. The satellite does not correct for height, so its clouds lie 13 to 21 km from the same clouds on the camera map (see below).
 
@@ -21,6 +22,7 @@ Robert Pless, George Washington University. They are shared for discussion. Plea
 | `index.html` | The page. All its numbers are also in `frames.json`. |
 | `frames/HHMM.webp`, `frames/HHMM_true.webp` | The map at 11 km at HH:MM UTC: brightness against the camera's clear sky, and true colour. One pixel is one cell of 250 m, north is up. `frames.json` gives the corners (`extent_lon_lat`: west, east, south, north). |
 | `frames/HHMM_layer.webp`, `frames/HHMM_layer_true.webp` | The same map at the best-fit height, 8.61 km. The corners are in `frames.json` under `layer.extent_lon_lat`. |
+| `frames/HHMM_tiles.webp`, `frames/HHMM_tiles_true.webp` | The same map with a height for each 50 km tile (the third choice), on the grid of the 11 km map. Hatched: 5 km cells where the cameras do not measure the tile's height. `frames.json` holds the tiles under `tiles`: their corners (`boxes`: south, west, north, east), each map's tile heights (`h`, km; null where no two sites overlap in the tile), and whether the cameras measure that height in a cell of the tile (`meas`). |
 | `frames/<scan>_east_<kind>.webp`, `frames/<scan>_west_<kind>.webp` | The GOES-East (GOES-19) and GOES-West (GOES-18) scan nearest each map. `<scan>` is the scan start (UTC), and `<kind>` is `true` (true colour), `cirrus` (1.37 µm) or `btd` (10.3 − 12.3 µm). North up, 500 m a pixel, transparent where the satellite has no data. `frames.json` gives the corners under `goes.extent_lon_lat` and the picture of each map under `goes.files`. |
 | `frames.json` | Each map's time, cameras, coverage and aircraft (positions and tails, line test, heading), and the borders and the camera sites. `layer` holds the height fit that the page draws. `steps` holds the slider's steps, one a minute: the map that each step shows (`k`) and, between maps, the aircraft (`ac`, and `lac` on the 8.61 km layer). Each map's own step is its `s`. An aircraft of a step: index in `planes`, altitude band, flight level, latitude, longitude, 1 when a camera of the map has it in view, heading (degrees from north), and its tail (its own places over the last minute) as latitude-longitude pairs, one every 15 s. |
 | `planes/` | Close-ups of the aircraft in the camera pictures. `HEX_line.webp` is the best line test. |
@@ -57,6 +59,16 @@ Fields:
 - The best fixed layer is at **8.61 km** (agreement 0.094; at 11 km it is 0.037).
 - Each map's own best height is 7.9 to 8.7 km until 19:45 UTC. After that it is 8.6 to 10.4 km.
 - For western South Dakota at 19 UTC, the ECMWF IFS forecast gives air at ice saturation at 250 hPa (10.4 km) and 82% at 300 hPa (9.2 km). It also gives 47% high cloud. The cameras see the cloud from below, so a layer at 8.6-9.0 km fits the base of that moist air.
+
+## Tiles of 50 km (added on 6 December 2026)
+
+The third choice of the switch *Layer* gives each tile of 50 × 50 km its own height in each map. The page writes the height on each tile, in km.
+
+- **Only what moves.** Before this fit, each picture loses its camera's mean of its pictures 10 to 20 minutes before or after it. So what stays in place, such as lit towns, ridges and glare, agrees at no height. With this, the best height for all maps together is 8.75 km (8.61 km for the whole pictures, the second choice).
+- **The fit.** The plane sweep above keeps its sums for each 5 km cell. A tile's height is where its cells agree best, over its map and the 2 maps before and after it. A height counts for a map only where two or more sites see 100 km² or more of it. The fit pulls the tile's agreement at each height toward its map's: (area × the tile's agreement + 3,000 km² × the map's) / (area + 3,000 km²), with area the km² that two or more sites see in the tile. So a tile where the sites overlap little keeps a height near its map's best height.
+- **Measured or not.** In a 5 km cell, the cameras measure the tile's height when two or more sites see 5 km² or more of the cell at that height in that map. The page hatches the cells where they do not. A faint number: they measure the tile's height in none of its cells in that map, so the height comes from the maps before and after, or from the map's best height. In the median map, the cameras measure the tile's height in 57% of the seen part of the state.
+- **Scores.** The fit put the camera sites in 5 groups. It left out one group at a time, and measured that group's agreement with the other sites at the fitted heights. With the tiles it is 0.124; with one height for all maps, 0.107. The tiles do better in all 5 groups. Against the GOES-19 cloud-top heights (ACHA), the median difference is 2.0 km for the tiles and 2.3 km for one height.
+- **Limits.** The tile heights are 4.25-15 km. 15 km is the top of the sweep, not a measurement (2 tile maps, in the north-west). The tiles' edges show as steps in the cirrus, and a low tile shows smaller camera views. One day is not enough to say that tiles are better in general.
 
 ## The satellite pictures
 
