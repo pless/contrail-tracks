@@ -9,11 +9,12 @@ Robert Pless, George Washington University. They are shared for discussion. Plea
 - The moon is 39% full, waning, and climbs to about 42°. The capture runs from 07:33 to 12:33 UTC, and the page has one map every 5 minutes (61 maps). The end of the capture is in nautical twilight.
 - Each map puts the sky on one level surface:
   - at 11 km, as assumed;
-  - at 10.74 km, the height where the cameras agree best.
+  - at 10.74 km, the height where the cameras agree best. The page opens on this one (since 8 December 2026; before, it opened on 11 km).
 - A third choice of the switch (added on 6 December 2026) gives each tile of 50 × 50 km its own height in each map (see "Tiles of 50 km" below).
 - Each point comes from the camera that sees it most steeply, 25° or more from the moon. Each picture is divided by its camera's clear sky (the 25th percentile over the night). The true-colour maps are brightened 3 times.
 - A menu puts a satellite picture over the map, from GOES-East or GOES-West (added on 4 December 2026). It shows the 10.3 µm infrared, where cold high cloud shows white, or the difference of two infrared bands (10.3 − 12.3 µm), where thin ice cloud and contrails show bright. Both work at night. A slider blends the picture with the camera map.
 - The aircraft move every minute (301 steps; added on 4 December 2026). Between two maps, the page shows the nearer map, with each aircraft at its own place (ADS-B) at that minute. So an aircraft can be up to 2.5 minutes ahead of or behind the clouds of its map. An airplane shape marks each aircraft and points where it flies. A short dashed tail behind it is its track over the last minute. A faint airplane: no camera of the map has it in view.
+- Click a row of the aircraft list, and the page moves to that aircraft on the map: a ring and its name mark it, and a dotted line shows its whole track over the maps (added on 8 December 2026).
 
 ## Stars
 
@@ -118,7 +119,7 @@ What they show, at a first look:
 
 | File | What it is |
 |---|---|
-| `index.html` | The page. All its numbers are also in `frames.json`. |
+| `index.html` | The page. Since 8 December 2026 it loads its data from `frames.json`, and all the sky-map pages share one layout. |
 | `frames/HHMM.webp`, `frames/HHMM_true.webp` | The map at 11 km at HH:MM UTC: brightness against clear sky, and true colour. One pixel is one cell of 250 m, north is up. `frames.json` gives the corners (`extent_lon_lat`: west, east, south, north). |
 | `frames/HHMM_layer.webp`, `frames/HHMM_layer_true.webp` | The same map at 10.74 km. The corners are under `layer.extent_lon_lat`. |
 | `frames/HHMM_tiles.webp`, `frames/HHMM_tiles_true.webp` | The same map with a height for each 50 km tile (the third choice), on the grid of the 11 km map. Hatched: 5 km cells where the cameras do not measure the tile's height. `frames.json` holds the tiles under `tiles`: their corners (`boxes`: south, west, north, east), each map's tile heights (`h`, km; null where no two sites overlap in the tile), and whether the cameras measure that height in a cell of the tile (`meas`). |

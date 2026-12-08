@@ -22,12 +22,13 @@ Robert Pless, George Washington University. They are shared for discussion. Plea
 - Each point of a map comes from the camera that sees it most steeply. Each picture is divided by its camera's clear sky, so that clouds and contrails stand out. The true-colour switch shows the pictures as they are.
 - Thin white lines are state borders.
 - A menu puts a satellite picture over the map, from GOES-East or GOES-West. It shows true colour, the 1.37 µm cirrus band, the difference of two infrared bands (10.3 − 12.3 µm), where thin ice cloud and contrails show bright, or the 10.3 µm infrared, where cold high cloud shows white. A slider blends it with the camera map. The satellite does not correct for height, so its clouds lie some kilometres from the same clouds on the camera map (see below).
+- Click a row of the aircraft list, and the page moves to that aircraft on the map: a ring and its name mark it, and a dotted line shows its whole track over the maps (added on 8 December 2026).
 
 ## Files
 
 | File | What it is |
 |---|---|
-| `index.html` | The page. All its numbers are also in `frames.json`. |
+| `index.html` | The page. Since 8 December 2026 it loads its data from `frames.json`, and all the sky-map pages share one layout. |
 | `frames/HHMM.webp`, `frames/HHMM_true.webp` | The map at 11 km at HH:MM UTC: brightness against the camera's clear sky, and true colour. One pixel is one cell of 250 m, north is up. `frames.json` gives the corners (`extent_lon_lat`: west, east, south, north). |
 | `frames/HHMM_layer.webp`, `frames/HHMM_layer_true.webp` | The same map at 3.58 km. The corners are in `frames.json` under `layer.extent_lon_lat`. |
 | `frames/<scan>_east_<kind>.webp`, `frames/<scan>_west_<kind>.webp` | The GOES-East (GOES-19) and GOES-West (GOES-18) scan nearest each map. `<scan>` is the scan start (UTC), and `<kind>` is `true` (true colour), `cirrus` (1.37 µm), `btd` (10.3 − 12.3 µm) or `ir` (10.3 µm). North up, 500 m a pixel, transparent where the satellite has no data. `frames.json` gives the corners under `goes.extent_lon_lat` and the picture of each map under `goes.files`. |
