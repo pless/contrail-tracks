@@ -29,7 +29,7 @@ Robert Pless, George Washington University. They are shared for discussion. Plea
   - In 8 close-ups picked at random, 7 show a clear contrail along the aircraft's track. The eighth, at dawn, is not clear.
 - Each point of a map comes from the camera that sees it most steeply. Each picture is divided by its camera's clear sky, so that clouds and contrails stand out. The true-colour switch shows the pictures as they are.
 - White lines are coastlines.
-- This page has no satellite pictures. GOES sees Spain only at a very low angle, and the Meteosat pictures need an account.
+- A menu and a slider blend a satellite picture over the map (added on 8 December 2026): Meteosat-12 of EUMETSAT, in true colour, as the cloud type RGB, where thin ice cloud and contrails show red, in the 0.6 µm visible band, or in the 10.5 µm infrared. The satellite does not correct for height, so its clouds lie about 9 to 11 km north of the same clouds on the camera map (see below).
 - Click a row of the aircraft list, and the page moves to that aircraft on the map: a ring and its name mark it, and a dotted line shows its whole track over the maps (added on 8 December 2026).
 
 ## Files
@@ -39,7 +39,8 @@ Robert Pless, George Washington University. They are shared for discussion. Plea
 | `index.html` | The page. Since 8 December 2026 it loads its data from `frames.json`, and all the sky-map pages share one layout. |
 | `frames/HHMM.webp`, `frames/HHMM_true.webp` | The map at 11 km at HH:MM UTC: brightness against the camera's clear sky, and true colour. One pixel is one cell of 500 m, north is up. `frames.json` gives the corners (`extent_lon_lat`: west, east, south, north). |
 | `frames/HHMM_layer.webp`, `frames/HHMM_layer_true.webp` | The same map at 9.13 km. The corners are in `frames.json` under `layer.extent_lon_lat`. |
-| `frames.json` | Each map's time, cameras, coverage and aircraft (positions and tails, line test, heading), and the coastlines and the camera sites. `layer` holds the height fit that the page draws. `ct` holds each map's contrail lines: aircraft, height (ft), the line as latitude-longitude pairs, the camera, the picture's time and the line test's z. `steps` holds the slider's steps, one a minute: the map that each step shows (`k`) and, between maps, the aircraft (`ac`, and `lac` on the 9.13 km layer). Each map's own step is its `s`. An aircraft of a step: index in `planes`, altitude band, flight level, latitude, longitude, 1 when a camera of the map has it in view, heading (degrees from north), and its tail (its own places over the last minute) as latitude-longitude pairs, one every 15 s. |
+| `frames/<slot>_mtg_<kind>.webp` | The Meteosat-12 picture nearest each map. `<slot>` is the start of the satellite's 10-minute scan (UTC), and `<kind>` is `true` (true colour), `ctype` (cloud type RGB), `vis` (0.6 µm) or `ir` (10.5 µm). North up, 500 m a pixel. `frames.json` gives the corners under `goes.extent_lon_lat` and the picture of each map under `goes.files`. |
+| `frames.json` | Each map's time, cameras, coverage and aircraft (positions and tails, line test, heading), and the coastlines and the camera sites. `layer` holds the height fit that the page draws; `goes` the satellite pictures (from Meteosat-12 on this page). `ct` holds each map's contrail lines: aircraft, height (ft), the line as latitude-longitude pairs, the camera, the picture's time and the line test's z. `steps` holds the slider's steps, one a minute: the map that each step shows (`k`) and, between maps, the aircraft (`ac`, and `lac` on the 9.13 km layer). Each map's own step is its `s`. An aircraft of a step: index in `planes`, altitude band, flight level, latitude, longitude, 1 when a camera of the map has it in view, heading (degrees from north), and its tail (its own places over the last minute) as latitude-longitude pairs, one every 15 s. |
 | `planes/` | Close-ups of the aircraft in the camera pictures. `HEX_line.webp` is the best line test. |
 | `sky.mp4`, `sky_layer.mp4` | The maps as movies, at 11 km and at 9.13 km, with one frame a minute and the contrail lines. |
 | `data/layer_high.json` | The height fit of the page: heights from 3 to 15 km. |
@@ -84,6 +85,19 @@ So in the morning and the afternoon, the cameras' best height of 1.5 km comes fr
 - adsb.fi open data is for personal, non-commercial use. This folder therefore does not hold the raw positions. `frames.json` holds only what the page draws: each aircraft's place once a minute and its tail.
 - **Wind** (for the line test and the close-ups): the ECMWF IFS forecast at each point, because adsb.fi gives no wind reports.
 
+## The satellite pictures
+
+- **Source:** EUMETSAT's EUMETView map service (<https://view.eumetsat.int>), which needs no account. Its pictures come from FCI, the imager of Meteosat-12 (MTG-I1, over 0° longitude). The EUMETSAT Data Policy (January 2026) counts such pictures as Core products: free and unrestricted under CC BY 4.0, with a credit to EUMETSAT. They were added on 8 December 2026.
+- **Time:** Meteosat-12 scans the whole disc every 10 minutes, from south to north. It reaches these latitudes about 8 minutes after the scan's start (from the scan geometry; not measured here). Each map shows the scan whose pass over this area is nearest the map's time, so the satellite looked up to 5 minutes before or after the map. The page gives the scan's start.
+- **True colour:** EUMETSAT's true-colour picture, 1 km under the satellite. Before sunrise it is empty, and the page says so.
+- **Cloud type RGB:** red is the 1.38 µm band, green 0.64 µm and blue 1.61 µm, 1 km under the satellite. Water vapour absorbs 1.38 µm low in the air, so only high ice cloud is red: thin cirrus and contrails show red, and low water cloud shows blue or cyan.
+- **0.6 µm visible:** 0.5 km under the satellite, its finest band.
+- **10.5 µm infrared:** 1 km under the satellite. EUMETView's grey scale, where cold is light, so high cloud is the brightest. It is stretched in one way for all maps: its 1st percentile over the maps' pictures is black, and its 99.9th is white.
+- Each picture was fetched for the page's box on a north-up latitude-longitude grid of about 500 m (`satellite/meteosat_wms.py` in the project's code), then resampled to the page's grid (bilinear).
+- **No correction for height (parallax):** each pixel is drawn where the satellite's line of sight meets the ground. Over the middle of the map, Meteosat-12 shows a cloud 9.13 km up about 9 km to the north, and a cloud 11 km up about 11 km. The same cloud therefore lies that far apart on the satellite picture and on the camera map.
+- **Pixel size here:** 0.5 × 0.75 km in the 0.6 µm band, and 1.0 × 1.5 km in the others.
+- GOES-East sees this area only at the edge of its view: it stands 2.5° above the horizon here, against 45° for Meteosat-12. A cloud at cruise height would show some 200 km or more from its place, so this page does not use GOES.
+
 ## Limits
 
 - The pictures of one map come from up to 200 s before or after its time. A cloud moves several kilometres in that time.
@@ -91,4 +105,4 @@ So in the morning and the afternoon, the cameras' best height of 1.5 km comes fr
 - One fixed height for the whole day is a first pass. This day had at least two layers: fog and low cloud inland and over the islands, and cirrus with contrails near cruise height.
 - The camera calibrations come from the worldscope camera records (release-2026-11-02).
 
-Pictures: AVAMET (Associació Valenciana de Meteorologia) webcams, Calar Alto Observatory, AllSky7, Balears Meteo, Observatorio Vallbona, and the weather stations of Almoster, Banyeres del Penedès and La Sénia; please do not redistribute. Aircraft: [adsb.fi](https://adsb.fi) open data. Cloud bases: airport reports (METAR) from the NOAA Aviation Weather Center.
+Pictures: AVAMET (Associació Valenciana de Meteorologia) webcams, Calar Alto Observatory, AllSky7, Balears Meteo, Observatorio Vallbona, and the weather stations of Almoster, Banyeres del Penedès and La Sénia; please do not redistribute. Aircraft: [adsb.fi](https://adsb.fi) open data. Cloud bases: airport reports (METAR) from the NOAA Aviation Weather Center. Satellite: contains modified EUMETSAT Meteosat product 2026 (EUMETView; CC BY 4.0).
