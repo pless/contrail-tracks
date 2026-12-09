@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sky over South Dakota and NE Wyoming, 8 December 2026</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root { --fg: #222; --muted: #555; --bg: #fff; }
+  @media (prefers-color-scheme: dark) { :root { --fg: #ddd; --muted: #aaa; --bg: #121212; } }
+  body { margin: 0; font: 15px/1.45 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: var(--fg); background: var(--bg); }
+  header, .controls, .notes { max-width: 1200px; margin: 0 auto; padding: 0 16px; box-sizing: border-box; }
+  h1 { font-size: 1.3rem; margin: 14px 0 4px; }
+  .lede { color: var(--muted); margin: 0 0 10px; }
+  #map { height: 68vh; min-height: 340px; background: #282828; }
+  .controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding-top: 10px; padding-bottom: 6px; }
+  .controls input[type=range] { flex: 1 1 260px; }
+  #time { font-variant-numeric: tabular-nums; font-weight: bold; min-width: 9ch; }
+  #info, #satinfo { color: var(--muted); }
+  #satblend { width: 110px; vertical-align: middle; }
+  button { font: inherit; padding: 4px 14px; }
+  .notes { color: var(--muted); font-size: 0.92rem; padding-bottom: 28px; }
+  .notes p { margin: 0.5em 0; }
+  .grat { color: #e8e8e8; font-size: 11px; text-shadow: 0 0 3px #000; white-space: nowrap; }
+  .tileh span { position: absolute; transform: translate(-50%, -50%); color: #fff; font-size: 12px; font-weight: 600; text-shadow: 0 0 3px #000, 0 0 2px #000; white-space: nowrap; }
+  #acsec { max-width: 1200px; margin: 0 auto; padding: 0 16px 10px; box-sizing: border-box; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; margin-right: 12px; color: var(--muted); font-size: 0.88rem; }
+  .chip i { display: inline-block; width: 20px; height: 4px; }
+  #plane { border: 1px solid #8886; border-radius: 6px; padding: 8px 12px; margin: 8px 0; }
+  #plane h2 { font-size: 1.1rem; margin: 2px 0 4px; }
+  #plane h2 span { font-weight: normal; color: var(--muted); font-size: 0.9rem; }
+  #plane p { margin: 0 0 8px; color: var(--muted); }
+  .strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; }
+  .strip figure { margin: 0; flex: 0 0 auto; cursor: pointer; }
+  .strip img { display: block; height: 220px; width: auto; }
+  .strip figcaption { font-size: 0.8rem; color: var(--muted); }
+  .tablewrap { max-height: 420px; overflow: auto; border: 1px solid #8886; margin-top: 8px; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+  th, td { padding: 3px 8px; text-align: left; white-space: nowrap; }
+  th { position: sticky; top: 0; background: var(--bg); cursor: pointer; border-bottom: 1px solid #8888; }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover { background: #8882; }
+  tr.sel { background: #ffea0055; }
+  :root { --acc: #1f6fd1; --faint: #8885; --grid: #8883; }
+  @media (prefers-color-scheme: dark) { :root { --acc: #79b0ff; } }
+  #layersec { max-width: 1200px; margin: 0 auto; padding: 0 16px 10px; box-sizing: border-box; }
+  #layersec h2 { font-size: 1.1rem; margin: 10px 0 4px; }
+  #layersec p { color: var(--muted); margin: 0 0 8px; }
+  .charts { display: flex; flex-wrap: wrap; gap: 18px; }
+  .charts figure { margin: 0; flex: 1 1 420px; min-width: 0; position: relative; }
+  .charts svg { width: 100%; height: auto; display: block; touch-action: none; }
+  .charts figcaption { font-size: 0.85rem; color: var(--muted); }
+  .acicon { background: none; border: none; }
+  .acicon svg, .chip svg { display: block; overflow: visible; }
+  .tip { position: absolute; pointer-events: none; background: var(--bg); color: var(--fg); border: 1px solid #8888; border-radius: 4px; padding: 2px 6px; font-size: 0.82rem; white-space: nowrap; }
+  nav.back { margin-top: 10px; font-size: 0.9rem; }
+  nav.back a { color: var(--acc); }
+  #satblend { width: 140px; }
+  .hint { color: var(--muted); font-size: 0.88rem; margin: 6px 0 2px; }
+  .selbox { background: #fffffff2; color: #222; border-radius: 6px; padding: 6px 28px 6px 10px; font-size: 0.86rem; line-height: 1.4; box-shadow: 0 1px 5px #0007; max-width: 290px; position: relative; }
+  .selbox b { font-size: 0.95rem; }
+  .selbox a { color: #1f6fd1; }
+  .selbox .x { position: absolute; top: 2px; right: 4px; border: none; background: none; font-size: 1.2rem; line-height: 1; padding: 2px 4px; cursor: pointer; color: #444; }
+  .selring div { width: 46px; height: 46px; box-sizing: border-box; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1.5px #000, inset 0 0 0 1.5px #000; animation: selpulse 1.3s ease-out infinite; }
+  @keyframes selpulse { from { transform: scale(0.55); opacity: 1; } to { transform: scale(1.35); opacity: 0.2; } }
+  @media (prefers-reduced-motion: reduce) { .selring div { animation: none; } }
+  .leaflet-tooltip.sellabel { font-weight: 600; font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<header>
+  <nav class="back"><a href="../">&larr; All sky maps</a></nav>
+  <h1>The sky over South Dakota and NE Wyoming at <span id="hkm">11</span> km, 8 December 2026</h1>
+  <p class="lede">One map of the sky every five minutes, from 194 calibrated webcams that look up from the ground. Clouds and contrails are brighter than the clear sky. Zoom in to see them. Aircraft move every minute between the maps.</p>
+</header>
+<div id="map"></div>
+<div class="controls">
+  <button id="play" type="button">Play</button>
+  <input id="slider" type="range" min="0" max="0" step="1" value="0" aria-label="Time">
+  <span id="time"></span>
+  <label><input id="truecol" type="checkbox"> true colour</label>
+  <span id="layerwrap" hidden>Layer: <label><input type="radio" name="layer" value="0" checked> 11 km, as assumed</label>
+    <label><input type="radio" name="layer" value="1"> <span id="hfit"></span> km, the best fit</label>
+    <label id="tilewrap" hidden><input type="radio" name="layer" value="2"> <span id="tilename"></span></label></span>
+  <label id="acwrap" hidden><input id="aircraft" type="checkbox" checked> aircraft</label>
+  <label id="ctwrap" hidden><input id="ctlines" type="checkbox" checked> <span id="ctname">contrail lines</span></label>
+  <span id="satwrap" hidden><label>Satellite: <select id="sat"></select></label>
+    <label>camera map <input id="satblend" type="range" min="0" max="100" step="5" value="0" aria-label="Blend from the camera map to the satellite picture"> satellite</label>
+    <span id="satinfo"></span></span>
+  <span id="info"></span>
+</div>
+<section id="layersec" hidden>
+  <h2>One cloud layer: which height fits best</h2>
+  <p id="layertxt"></p>
+  <p id="tiletxt" hidden></p>
+  <div class="charts">
+    <figure><svg id="ch1" role="img" aria-label="Agreement of the cameras against the height of the layer"></svg><div class="tip" id="tip1" hidden></div>
+      <figcaption>Agreement of the camera sites against the height of the layer. Blue: all maps together; grey: each map; dark grey: the map shown above.</figcaption></figure>
+    <figure><svg id="ch2" role="img" aria-label="Best height of each map against time"></svg><div class="tip" id="tip2" hidden></div>
+      <figcaption>The best height of each map. Dashed: the one fixed layer that fits all maps best. Click a dot to show its map.</figcaption></figure>
+  </div>
+</section>
+<section id="acsec" hidden>
+  <div id="legend"></div>
+  <p class="hint">Click a row to find the aircraft on the map. Click an aircraft on the map to see its row and its close-ups here.</p>
+  <div id="plane" hidden></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th data-k="name">Aircraft</th><th data-k="type">Type</th><th data-k="alt0">Flight level</th><th data-k="t0">On the maps (UTC)</th><th data-k="shown">Maps where a camera sees it</th><th data-k="nobs">Close-ups</th><th data-k="rank">Line test (z)</th></tr></thead>
+    <tbody id="tbody"></tbody>
+  </table></div>
+</section>
+<div class="notes">
+  <p data-note="map"><b>How the map is made.</b> Each webcam is calibrated, so the direction of every pixel is known. Each point of a level surface 11 km above sea level takes its colour from the camera that sees it most steeply, and views close to the sun are avoided. Each picture is divided by its camera's clear sky (the 25th percentile of each pixel over all the pictures of the capture), so clear sky has one colour everywhere. The true-colour switch shows the pictures as they are; cameras that face the sun look darker there.</p>
+  <p data-note="limits"><b>Limits.</b> Dark grey: no camera sees the point at 10&deg; of elevation or more. A cloud that is not at 11 km is drawn in the wrong place, farther from the camera if it is higher, and where two cameras overlap it can show twice. The pictures of one map were taken up to 3 minutes apart. Orange dots are camera sites; white lines are borders. The coverage numbers count the box 42.5-47.5° N, 109.5° W to 96.4° W.</p>
+  <p data-note="aircraft"><b>Aircraft.</b> 349 aircraft at 15,000 ft or more crossed the maps (ADS-B). An airplane shape is the aircraft's own place at the map's time, and it points where the aircraft flies. The short dashed tail is its track over the last minute. A faint airplane: no camera of the map has the aircraft in view. The map puts every cloud and contrail at its one height, so a young contrail lies under its airplane only where the aircraft flies near that height; a higher contrail shows nearer to the camera that sees it, a lower one farther away. <b>White lines with a dark edge</b>: the contrails that the line test found (&#10003;), each at the height of the aircraft that made it. The line found in the camera's picture is projected to that height (ADS-B), so it lies in its own place on every layer. It shows only the part that the test checked, up to the aircraft's last 3 minutes, and about 1 line in 5 that the test finds is not a contrail (see below). There is one map every five minutes, but the aircraft move every minute: between two maps, the page shows the nearer map, with each aircraft at its own place at that time. So an aircraft can be up to 2.5 minutes ahead of or behind the clouds and contrails of the map. The line test and the close-ups use the maps' own times. Wind: the median report of nearby aircraft (2,000 ft, 20 minutes and 150 km, widened to 4,000 ft, 60 minutes and 300 km when fewer than 3; 0% of the points), else the ECMWF forecast (100%), else reports from up to 1,000 km away (0%). Where both existed over South Dakota on 1 December 2026, reports and forecast differed by about 4 m/s. <b>Line test</b>: in every picture of a map that shows an aircraft's last 3 minutes (10&deg; or more up, 25&deg; or more from the sun), a search for a thin straight line that starts within 30 px of the expected contrail at its young end and is brighter than both its sides in all three colours. A thin contrail adds white light; cirrus edges and lens flares brighten one colour more. z: how far the best line stands out from the same search in bands 60 to 110 px away. The search uses what is new since the camera's three earlier pictures, so wires, towers and the logo cancel. &#10003; line found: z of 15 or more, and 3 times the best line in those bands. Checked by eye over South Dakota on 1 December 2026, about 4 in 5 lines found were contrails (the others: lens flares of one camera and cloud edges); at z 10 to 15, about 2 in 5. Click a row of the list to find the aircraft on the map (a ring, its name and its whole track, dotted), or click an aircraft for its close-ups. The first is its best line test (yellow dots: every 10 s of the expected contrail; cyan: either side of the best line). The others are, in each map, the camera that sees the aircraft most steeply (15&deg; or more, well inside its picture, away from the sun), unmarked beside marked (yellow dots: the expected contrail; red circle: the aircraft).</p>
+  <p data-note="satellite"><b>Satellite.</b> The slider beside the menu blends from the camera map to a satellite picture: for each map, the scan nearest its time (one scan every 5 minutes; NOAA's GOES ABI, public archive). GOES-West's 5-minute sector covers only 64% of the map; the rest of its picture is empty. <i>True colour</i>: bands 1 to 3, with a green made from them. <i>1.37 &micro;m cirrus band</i>: only high ice cloud shows (black: none; white: 25% reflectance or more). <i>10.3 &minus; 12.3 &micro;m</i>: the difference of two infrared brightness temperatures, where thin ice cloud and contrails show bright (black: &minus;1 K or less; white: 5 K or more). <i>10.3 &micro;m infrared</i>: the brightness temperature, which needs no daylight. Cold is white, so high cloud is the brightest (black: 300 K or warmer; white: 210 K or colder). Each pixel is drawn where the satellite places it on the ground, with no correction for height: GOES-East shows a cloud 11 km up about 18 km and 8.29 km up about 13 km north-west of the point below it; GOES-West shows a cloud 11 km up about 21 km and 8.29 km up about 15 km north-east of the point below it. So the satellite's clouds lie that far from the same clouds in the camera map. Pixels here: GOES-East 0.6 &times; 0.9 km in the red band and 2.6 &times; 3.8 km in the others; GOES-West 0.7 &times; 1.0 km in the red band and 3.0 &times; 4.1 km in the others.</p>
+  <p data-note="credit">Pictures: SD Mesonet (South Dakota State University), Wyoming Mesonet (University of Wyoming) and KELOLAND webcams; please do not redistribute. Camera calibrations: worldscope. Aircraft: <a href="https://adsb.fi">adsb.fi</a> open data (live, every 10.0 s).</p>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+// the page's data: frames.json, written with this page (sky_movie.py write_page; v changes with the data)
+fetch('frames.json?v=c76bd3a94e').then(r => r.json()).then(D => {
+window.D = D;
+const NR = D.grid[0], NC = D.grid[1], E = D.extent_lon_lat, dlat = D.cell_deg[0], dlon = D.cell_deg[1];
+const xy = (lat, lon) => [(lat - E[2]) / dlat, (lon - E[0]) / dlon];
+const map = L.map('map', {crs: L.CRS.Simple, minZoom: -4, maxZoom: 3, zoomSnap: 0.25, attributionControl: false});
+const bounds = [[0, 0], [NR, NC]];
+map.fitBounds(bounds);
+let useTrue = false, i = 0, timer = null, lay = 0, showSat = () => {};
+// the slider's steps: each shows one map (k). With D.steps (sky_movie.py --step-s) the aircraft also move between the maps,
+// and D.frames[k].s is the map's own step.
+const ST = D.steps || D.frames.map((f, k) => ({k: k, label: f.label}));
+D.frames.forEach((f, k) => { if (f.s === undefined) f.s = k; });
+// lay: 0 the assumed height, 1 the best-fit layer, 2 the tiles (stereo/sky_tiles.py: on the main maps' grid, with their aircraft)
+const fr = k => (lay === 2 && D.frames[k].tiles) ? D.frames[k].tiles : (lay === 1 && D.frames[k].layer) ? D.frames[k].layer : D.frames[k];
+const src = k => useTrue ? fr(k).file_true : fr(k).file;
+let cur = src(0);
+map.createPane('base').style.zIndex = 350;   // the camera map; a satellite picture (pane 'sat') goes over it, under borders and aircraft
+map.createPane('sat').style.zIndex = 380;
+const overlay = L.imageOverlay(cur, bounds, {interactive: false, pane: 'base'}).addTo(map);
+D.frames.forEach(f => { new Image().src = f.file; });
+const thin = {color: '#ffffff', weight: 0.6, opacity: 0.35, dashArray: '3 6', interactive: false};
+for (let lat = Math.ceil(E[2]); lat <= E[3]; lat++) {
+  L.polyline([xy(lat, E[0]), xy(lat, E[1])], thin).addTo(map);
+  L.marker(xy(lat, E[0]), {icon: L.divIcon({className: 'grat', html: lat + '&deg;N', iconSize: null, iconAnchor: [-4, 16]}), interactive: false, keyboard: false}).addTo(map);
+}
+for (let lon = Math.ceil(E[0]); lon <= E[1]; lon++) {
+  L.polyline([xy(E[2], lon), xy(E[3], lon)], thin).addTo(map);
+  L.marker(xy(E[2], lon), {icon: L.divIcon({className: 'grat', html: (lon < 0 ? (-lon) + '&deg;W' : lon + '&deg;E'), iconSize: null, iconAnchor: [-3, 16]}), interactive: false, keyboard: false}).addTo(map);
+}
+D.lines.forEach(l => L.polyline(l.map(p => xy(p[1], p[0])), {color: '#ffffff', weight: 1.2, opacity: 0.75, interactive: false}).addTo(map));
+D.sites.forEach(s => L.circleMarker(xy(s.lat, s.lon), {radius: 3.5, color: '#000', weight: 0.7, fillColor: '#ff9f1c', fillOpacity: 1}).bindTooltip(s.name).addTo(map));
+const slider = document.getElementById('slider'), timeEl = document.getElementById('time'), info = document.getElementById('info'), play = document.getElementById('play');
+function show(s) {
+  i = s; slider.value = s;
+  const k = ST[s].k, f = D.frames[k], g = fr(k), u = src(k);
+  if (u !== cur) { overlay.setUrl(u); cur = u; }
+  timeEl.textContent = ST[s].label + ' UTC';
+  info.textContent = (s !== f.s ? 'clouds from ' + f.label + ' UTC; ' : '') + g.cameras_used + ' cameras; ' + Math.round(100 * g.seen_by_1) + '% of ' + D.area + ' seen';
+  drawContrails(k);
+  drawAircraft(s);
+  if (D.layer) markMap(k);
+  drawTiles(k);
+  showSat(k);
+}
+slider.max = ST.length - 1;
+slider.addEventListener('input', e => show(+e.target.value));
+play.addEventListener('click', () => {
+  if (timer) { clearInterval(timer); timer = null; play.textContent = 'Play'; }
+  else { timer = setInterval(() => show((i + 1) % ST.length), D.steps ? 160 : 700); play.textContent = 'Pause'; }
+});
+document.getElementById('truecol').addEventListener('change', e => {
+  useTrue = e.target.checked;
+  if (useTrue) D.frames.forEach((f, k) => { new Image().src = src(k); });
+  show(i);
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') show(Math.min(i + 1, ST.length - 1));
+  if (e.key === 'ArrowLeft') show(Math.max(i - 1, 0));
+  if (e.key === 'Escape' && sel) select(null);
+});
+// aircraft (sky_traffic.py). A map's own step, f.ac: [[hex, band, alt_ft, marker [lat, lon, seen] or null, line [[lat, lon]...],
+// line test z or null, line found, heading], ...]. A step between maps, D.steps[s].ac (.lac on the layer): [[index in D.planes,
+// band, flight level, marker lat, lon (null when none), seen, heading, line [lat, lon, lat, lon, ...]], ...].
+const PL = {}, BANDS = D.bands || [];
+(D.planes || []).forEach(p => { PL[p.hex] = p; });
+const acLayer = L.layerGroup().addTo(map), tbody = document.getElementById('tbody'), panel = document.getElementById('plane');
+let acOn = true, sel = null, sortKey = 'rank', sortDir = -1;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const fl = ft => 'FL' + String(Math.round(ft / 100)).padStart(3, '0');
+const zf = (z, f) => (z === null || z === undefined) ? '' : z.toFixed(1) + (f ? ' &#10003; line found' : '');
+const flr = p => fl(p.alt[0]) + (p.alt[1] !== p.alt[0] ? '-' + fl(p.alt[1]).slice(2) : '');
+// an airplane seen from above, nose up (Robert, 2026-12-03: not a circle, "so they are not confused with camera locations")
+const PLANE = 'M0,-8L1.2,-7L1.4,-5L1.4,-2.5L8,1.5L8,3L1.4,1.2L1.4,5L4,7L4,8.2L0,7.4L-4,8.2L-4,7L-1.4,5L-1.4,1.2L-8,3L-8,1.5L-1.4,-2.5L-1.4,-5L-1.2,-7Z';
+const planeSvg = (col, op, w, h) => '<svg viewBox="-9 -9 18 18" width="' + w + '" height="' + w + '" style="transform:rotate(' + (h || 0) +
+  'deg)"><path d="' + PLANE + '" fill="' + col + '" fill-opacity="' + op + '" stroke="#000" stroke-width="0.9" stroke-linejoin="round"/></svg>';
+const dec = c => { const ln = []; for (let q = 0; q + 1 < c[7].length; q += 2) ln.push([c[7][q], c[7][q + 1]]);
+  return [D.planes[c[0]].hex, c[1], 100 * c[2], c[3] === null ? null : [c[3], c[4], c[5]], ln, null, false, c[6]]; };
+function acOf(s) {
+  const st = ST[s], l1 = lay === 1 && D.frames[st.k].layer, c = l1 ? st.lac : st.ac;
+  return c ? c.map(dec) : ((l1 ? D.frames[st.k].layer : D.frames[st.k]).ac || []);
+}
+const live = new Map();                 // hex -> {l: its line, m: its airplane, key}: kept from step to step, so they move
+let halo = null;
+function drawAircraft(s) {
+  const now = new Set();
+  if (D.planes && acOn) acOf(s).forEach(a => {
+    const [hx, b, alt, mk, line, z, fd, h] = a, col = BANDS[b][1], isSel = hx === sel, p = PL[hx];
+    const tip = esc(p.name || hx) + ' &middot; ' + esc(p.type || '?') + ' &middot; ' + fl(alt) + (z === null ? '' : ' &middot; line test z ' + zf(z, fd));
+    let o = live.get(hx);
+    if (!o) { o = {}; live.set(hx, o); }
+    now.add(hx);
+    const ll = line.map(q => xy(q[0], q[1]));
+    if (ll.length > 1) {
+      const st = {color: col, weight: isSel ? 3.5 : 1.6, opacity: 0.95, dashArray: isSel ? null : '6 4'};
+      if (!o.l) o.l = L.polyline(ll, st).bindTooltip(tip).on('click', () => select(hx, false)).addTo(acLayer);
+      else { o.l.setLatLngs(ll); o.l.setStyle(st); o.l.setTooltipContent(tip); }
+    } else if (o.l) { acLayer.removeLayer(o.l); o.l = null; }
+    if (mk) {
+      const w = isSel ? 26 : 17, key = col + (mk[2] ? 1 : 0) + w;
+      if (!o.m) o.m = L.marker(xy(mk[0], mk[1]), {keyboard: false}).bindTooltip(tip).on('click', () => select(hx, false)).addTo(acLayer);
+      else { o.m.setLatLng(xy(mk[0], mk[1])); o.m.setTooltipContent(tip); }
+      if (o.key !== key) {
+        o.m.setIcon(L.divIcon({className: 'acicon', iconSize: [w, w], iconAnchor: [w / 2, w / 2], html: planeSvg(col, mk[2] ? 1 : 0.2, w, h)}));
+        o.key = key;
+      } else { const e = o.m.getElement(); if (e && e.firstChild) e.firstChild.style.transform = 'rotate(' + (h || 0) + 'deg)'; }
+      o.m.setZIndexOffset(isSel ? 1000 : 0);
+    } else if (o.m) { acLayer.removeLayer(o.m); o.m = null; o.key = null; }
+  });
+  live.forEach((o, hx) => { if (!now.has(hx)) { if (o.l) acLayer.removeLayer(o.l); if (o.m) acLayer.removeLayer(o.m); live.delete(hx); } });
+  const so = sel && live.get(sel);
+  if (so && so.l) {
+    if (!halo) halo = L.polyline(so.l.getLatLngs(), {color: '#ffffff', weight: 7, opacity: 0.7, interactive: false});
+    else halo.setLatLngs(so.l.getLatLngs());
+    if (!acLayer.hasLayer(halo)) halo.addTo(acLayer);
+    halo.bringToFront(); so.l.bringToFront();
+  } else if (halo && acLayer.hasLayer(halo)) acLayer.removeLayer(halo);
+  drawSel();
+}
+// the selected aircraft (Robert, 2026-12-08: "click on a flight in the list and see which airplane it is on the
+// visualization"): a pulsing ring and its name at its airplane, its whole track over the maps (dotted), and a box on the map.
+// A row of the list or a close-up scrolls the page up to the map, and the map moves to the aircraft if it is out of view.
+const selLayer = L.layerGroup().addTo(map);
+let selRing = null, selTrack = null, selTrackLay = -1;
+const SelBox = L.Control.extend({onAdd: function () {
+  const d = L.DomUtil.create('div', 'selbox'); d.hidden = true;
+  L.DomEvent.disableClickPropagation(d); L.DomEvent.disableScrollPropagation(d); return d; }});
+const selBox = new SelBox({position: 'topright'}).addTo(map).getContainer();
+function trackOf(hx) {                  // the aircraft's place at every step that has it, in time order
+  const pts = [];
+  ST.forEach((st, s) => { const a = acOf(s).find(q => q[0] === hx); if (a && a[3]) pts.push(xy(a[3][0], a[3][1])); });
+  return pts;
+}
+function drawSel() {
+  if (!sel || !acOn) { selLayer.clearLayers(); selRing = selTrack = null; selTrackLay = -1; selBox.hidden = true; return; }
+  const p = PL[sel], o = live.get(sel), here = o && o.m;
+  if (!selTrack || selTrackLay !== lay) {
+    if (selTrack) selLayer.removeLayer(selTrack);
+    selTrack = L.polyline(trackOf(sel), {color: '#fff', weight: 2, opacity: 0.9, dashArray: '1 6', lineCap: 'round', interactive: false}).addTo(selLayer);
+    selTrackLay = lay;
+  }
+  if (here) {
+    if (!selRing) selRing = L.marker(o.m.getLatLng(), {icon: L.divIcon({className: 'selring', iconSize: [46, 46], iconAnchor: [23, 23], html: '<div></div>'}),
+      interactive: false, keyboard: false, zIndexOffset: -500}).bindTooltip(esc(p.name || sel), {permanent: true, direction: 'right', offset: [22, 0],
+      className: 'sellabel'}).addTo(selLayer);
+    else selRing.setLatLng(o.m.getLatLng());
+  } else if (selRing) { selLayer.removeLayer(selRing); selRing = null; }
+  selBox.hidden = false;
+  selBox.innerHTML = '<button type="button" class="x" title="Clear (Esc)" aria-label="Clear the selection">&times;</button><b>' + esc(p.name || sel) +
+    '</b> ' + esc(p.type || '') + ' &middot; ' + flr(p) + '<br>' + (p.fnd ? '&#10003; contrail line found' : p.z === null ? 'no line test' : 'no line found') +
+    ' &middot; ' + (here ? 'ringed on the map' : 'not on this map (on the maps ' + p.span + ' UTC)') + '<br>Dotted: its track. <a href="#plane">Close-ups &darr;</a>';
+  selBox.querySelector('.x').addEventListener('click', () => select(null));
+}
+function toMap() {                      // the page up to the map, and the map to the selected aircraft
+  document.getElementById('map').scrollIntoView({behavior: 'smooth', block: 'start'});
+  const o = sel && live.get(sel);
+  if (o && o.m && !map.getBounds().pad(-0.15).contains(o.m.getLatLng())) map.panTo(o.m.getLatLng());
+}
+function rowIntoView(hx) {              // the list scrolls inside its box; the page stays
+  const tr = tbody.querySelector('tr[data-hex="' + hx + '"]'), w = tbody.closest('.tablewrap');
+  if (tr && w) w.scrollTop = Math.max(0, tr.offsetTop - w.clientHeight / 2);
+}
+function renderTable() {
+  const v = (p, k) => k === 'name' ? (p.name || p.hex) : p[k];
+  const rows = (D.planes || []).slice().sort((a, b) => {
+    const x = v(a, sortKey), y = v(b, sortKey);
+    if (x === y) return 0;
+    if (x === null || x === undefined) return 1;
+    if (y === null || y === undefined) return -1;
+    return (x < y ? -1 : 1) * sortDir;
+  });
+  tbody.innerHTML = rows.map(p => '<tr data-hex="' + p.hex + '"' + (p.hex === sel ? ' class="sel"' : '') + '><td>' + esc(p.name || p.hex) +
+    '</td><td>' + esc(p.type) + '</td><td>' + flr(p) + '</td><td>' + p.span + '</td><td>' + p.shown + ' of ' + p.maps +
+    '</td><td>' + p.nobs + '</td><td>' + zf(p.z, p.fnd) + '</td></tr>').join('');
+}
+function select(hx, jump) {
+  sel = hx;
+  if (selTrack) { selLayer.removeLayer(selTrack); selTrack = null; }
+  if (selRing) { selLayer.removeLayer(selRing); selRing = null; }
+  if (!hx) { panel.hidden = true; renderTable(); drawAircraft(i); return; }
+  if (!acOn) { acOn = true; document.getElementById('aircraft').checked = true; }
+  const p = PL[hx];
+  panel.hidden = false;
+  panel.innerHTML = '<h2>' + esc(p.name || hx) + ' <span>' + esc(p.type) + ' ' + esc(p.reg) + ' &middot; ICAO ' + hx + '</span></h2>' +
+    '<p>' + flr(p) + ' &middot; on the maps ' + p.span + ' UTC &middot; a camera sees it in ' + p.shown + ' of ' + p.maps + ' maps' +
+    (p.z === null ? ' &middot; no picture shows enough of its last 3 minutes for the line test' : ' &middot; line test: ' +
+      (p.fnd ? 'a line found' : 'no line found') + ', best z ' + p.z.toFixed(1) + ' at ' + D.frames[p.best].label + ' UTC') +
+    (p.obs.length || p.tobs ? '. Close-ups (click one to see its map):' : '. No camera saw it at 15&deg; or more.') + '</p>' +
+    '<div class="strip">' + (p.tobs ? [p.tobs] : []).concat(p.obs).map(o => '<figure data-k="' + o.k + '"><img src="' + o.file + '" loading="lazy" alt="' +
+      esc((p.name || hx) + (o === p.tobs ? ' line test: its last 3 minutes, seen by ' : ' seen by ') + o.cam) + '"><figcaption>' +
+      (o === p.tobs ? '<b>Line test z ' + zf(p.z, p.fnd) + '</b> &middot; ' : '') + o.t + ' UTC &middot; ' + esc(o.cam) +
+      ' &middot; ' + o.el + '&deg; up</figcaption></figure>').join('') + '</div>';
+  panel.querySelectorAll('figure').forEach(f => f.addEventListener('click', () => { show(D.frames[+f.dataset.k].s); toMap(); }));
+  renderTable();
+  if (jump) { show(D.frames[p.best].s); toMap(); } else { drawAircraft(i); rowIntoView(hx); }
+}
+if (D.planes) {
+  document.getElementById('acwrap').hidden = false;
+  document.getElementById('acsec').hidden = false;
+  document.getElementById('legend').innerHTML = BANDS.map(b => '<span class="chip"><i style="background:' + b[1] + '"></i>' + b[0] + '</span>').join('') +
+    '<span class="chip"><i style="background:#ff9f1c"></i>a camera</span>' +
+    '<span class="chip">' + planeSvg('#bbb', 1, 16, 45) + 'an aircraft, its nose where it flies (faint when no camera of this map sees it) &middot; dashed tail: its last minute</span>' +
+    (D.frames.some(f => f.ct && f.ct.length) ? '<span class="chip"><i style="background:#fff;box-shadow:0 0 0 1.5px #000"></i>a contrail that the line test found, at the height of its aircraft</span>' : '');
+  document.getElementById('aircraft').addEventListener('change', e => { acOn = e.target.checked; drawAircraft(i); });
+  document.querySelectorAll('th[data-k]').forEach(th => th.addEventListener('click', () => {
+    sortDir = th.dataset.k === sortKey ? -sortDir : (['name', 'type', 'alt0', 't0'].includes(th.dataset.k) ? 1 : -1);
+    sortKey = th.dataset.k;
+    renderTable();
+  }));
+  tbody.addEventListener('click', e => { const tr = e.target.closest('tr'); if (tr) select(tr.dataset.hex, true); });
+  renderTable();
+}
+// contrails that the line test found (sky_movie.py contrail_lines): D.frames[k].ct = [[hex, height ft, [[lat, lon], ...],
+// camera, picture time, z], ...]: the line found in a camera's picture, projected to the height of its aircraft (ADS-B).
+// They lie in their own place, so they are the same on both layers.
+const ctLayer = L.layerGroup().addTo(map);
+let ctOn = true;
+function drawContrails(k) {
+  ctLayer.clearLayers();
+  if (!ctOn) return;
+  (D.frames[k].ct || []).forEach(([hx, alt, pts, cam, t, z]) => {
+    const p = PL[hx] || {}, ll = pts.map(q => xy(q[0], q[1]));
+    const tip = esc(p.name || hx) + ': a contrail found in ' + esc(cam) + ' at ' + t + ' UTC (line test z ' + z.toFixed(1) +
+      '), drawn at ' + fl(alt) + ' (' + (alt * 0.0003048).toFixed(1) + ' km)';
+    L.polyline(ll, {color: '#000', weight: 5.5, opacity: 0.6, interactive: false}).addTo(ctLayer);
+    L.polyline(ll, {color: '#fff', weight: 2.5, opacity: 1}).bindTooltip(tip).on('click', () => select(hx, false)).addTo(ctLayer);
+  });
+}
+if (D.frames.some(f => f.ct && f.ct.length)) {
+  document.getElementById('ctwrap').hidden = false;
+  document.getElementById('ctlines').addEventListener('change', e => { ctOn = e.target.checked; drawContrails(ST[i].k); });
+} else if (D.planes) {                  // the line test ran and found none: say so
+  const c = document.getElementById('ctlines');
+  c.checked = false; c.disabled = true;
+  document.getElementById('ctname').textContent = 'contrail lines: none found';
+  document.getElementById('ctwrap').hidden = false;
+}
+// one cloud layer (stereo/sky_layer.py): D.layer = {height_km, extent_lon_lat, text, curve: {heights, rho, ok, best, maps: [{label, best, rho}]}}
+let markMap = () => {};
+if (D.layer) {
+  const LY = D.layer, C = LY.curve, E2 = LY.extent_lon_lat;
+  const B2 = [xy(E2[2], E2[0]), xy(E2[3], E2[1])];
+  document.getElementById('layerwrap').hidden = false;
+  document.getElementById('layersec').hidden = false;
+  document.getElementById('hfit').textContent = LY.height_km;
+  document.getElementById('layertxt').innerHTML = LY.text;
+  document.querySelectorAll('input[name=layer]').forEach(r => r.addEventListener('change', e => {
+    lay = +e.target.value;
+    overlay.setBounds(lay === 1 ? B2 : bounds);
+    document.getElementById('hkm').textContent = lay === 1 ? LY.height_km : lay === 2 ? D.tiles.range : D.height_km;
+    D.frames.forEach((f, k) => { new Image().src = src(k); });
+    show(i);
+  }));
+  const NS = 'http://www.w3.org/2000/svg';
+  const mk = (tag, at, parent) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (parent) parent.appendChild(e); return e; };
+  const ticks = (lo, hi, n) => { const raw = (hi - lo) / n, p = Math.pow(10, Math.floor(Math.log10(raw))), st = [1, 2, 2.5, 5, 10].map(x => x * p).find(x => x >= raw);
+    const out = []; for (let v = Math.ceil(lo / st - 1e-9) * st; v <= hi + 1e-9; v += st) out.push(+v.toFixed(6)); return [out, st]; };
+  function axes(svg, o) {
+    svg.setAttribute('viewBox', '0 0 ' + o.W + ' ' + o.H);
+    const X = v => o.m[0] + (v - o.x[0]) / (o.x[1] - o.x[0]) * (o.W - o.m[0] - o.m[1]);
+    const Y = v => o.H - o.m[3] - (v - o.y[0]) / (o.y[1] - o.y[0]) * (o.H - o.m[2] - o.m[3]);
+    o.yt.forEach(v => {
+      mk('line', {x1: o.m[0], x2: o.W - o.m[1], y1: Y(v), y2: Y(v), stroke: v === 0 ? '#8889' : 'var(--grid)', 'stroke-width': 1}, svg);
+      mk('text', {x: o.m[0] - 6, y: Y(v) + 4, 'text-anchor': 'end', 'font-size': 11, fill: 'var(--muted)'}, svg).textContent = o.yf(v);
+    });
+    o.xt.forEach(v => mk('text', {x: X(v), y: o.H - o.m[3] + 15, 'text-anchor': 'middle', 'font-size': 11, fill: 'var(--muted)'}, svg).textContent = o.xf(v));
+    mk('text', {x: (o.m[0] + o.W - o.m[1]) / 2, y: o.H - 3, 'text-anchor': 'middle', 'font-size': 12, fill: 'var(--muted)'}, svg).textContent = o.xlab;
+    const cy = o.m[2] + (o.H - o.m[2] - o.m[3]) / 2;
+    mk('text', {x: 12, y: cy, 'text-anchor': 'middle', 'font-size': 12, fill: 'var(--muted)', transform: 'rotate(-90 12 ' + cy + ')'}, svg).textContent = o.ylab;
+    return [X, Y];
+  }
+  const tipAt = (tip, svg, x, y, html) => { const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, sx = r.width / vb.width;
+    tip.innerHTML = html; tip.hidden = false; const w = tip.offsetWidth;
+    tip.style.left = Math.max(0, Math.min(r.width - w, x * sx - w / 2)) + 'px'; tip.style.top = Math.max(0, y * sx - 34) + 'px'; };
+  const svgX = (svg, ev) => { const r = svg.getBoundingClientRect(); return (ev.clientX - r.left) * svg.viewBox.baseVal.width / r.width; };
+  // chart 1: agreement against height
+  const hs = C.heights, idx = hs.map((h, k) => k).filter(k => C.ok[k]);
+  const vals = [].concat(idx.map(k => C.rho[k]), ...C.maps.map(p => idx.map(k => p.rho[k])));
+  const span = (lo, hi, n) => { const st = ticks(lo, hi, n)[1], y0 = Math.floor(lo / st + 1e-9) * st, y1 = Math.ceil(hi / st - 1e-9) * st;
+    return [[y0, y1], ticks(y0, y1, Math.round((y1 - y0) / st))[0]]; };
+  const [yr1, yt1] = span(Math.min(0, ...vals), Math.max(...vals), 5);
+  const o1 = {W: 600, H: 250, m: [52, 14, 14, 36], x: [Math.floor(hs[idx[0]]), Math.ceil(hs[idx[idx.length - 1]])],
+              y: yr1, yf: v => v.toFixed(2),
+              xlab: 'height of the layer (km above sea level)', ylab: 'agreement'};
+  o1.yt = yt1; o1.xt = ticks(o1.x[0], o1.x[1], 10)[0]; o1.xf = v => v;
+  const s1 = document.getElementById('ch1'), [X1, Y1] = axes(s1, o1);
+  const line = r => idx.map(k => X1(hs[k]).toFixed(1) + ',' + Y1(r[k]).toFixed(1)).join(' ');
+  C.maps.forEach(p => mk('polyline', {points: line(p.rho), fill: 'none', stroke: 'var(--faint)', 'stroke-width': 1}, s1));
+  const cur = mk('polyline', {fill: 'none', stroke: '#777', 'stroke-width': 1.8}, s1);
+  const vmark = (h, col, label, dy) => { mk('line', {x1: X1(h), x2: X1(h), y1: o1.m[2], y2: o1.H - o1.m[3], stroke: col, 'stroke-width': 1.5, 'stroke-dasharray': '4 3'}, s1);
+    mk('text', {x: X1(h) + 5, y: o1.m[2] + 11 + dy, 'font-size': 11, fill: 'var(--fg)'}, s1).textContent = label; };
+  vmark(D.height_km, '#888', 'assumed ' + D.height_km + ' km', 14);
+  vmark(LY.height_km, 'var(--acc)', 'best fit ' + LY.height_km + ' km', 0);
+  mk('polyline', {points: line(C.rho), fill: 'none', stroke: 'var(--acc)', 'stroke-width': 2.5, 'stroke-linejoin': 'round'}, s1);
+  const cross = mk('line', {y1: o1.m[2], y2: o1.H - o1.m[3], stroke: '#8888', 'stroke-width': 1, visibility: 'hidden'}, s1);
+  const dot1 = mk('circle', {r: 4, fill: 'var(--acc)', stroke: 'var(--bg)', 'stroke-width': 2, visibility: 'hidden'}, s1);
+  const tip1 = document.getElementById('tip1');
+  const hit1 = mk('rect', {x: o1.m[0], y: o1.m[2], width: o1.W - o1.m[0] - o1.m[1], height: o1.H - o1.m[2] - o1.m[3], fill: 'transparent'}, s1);
+  hit1.addEventListener('pointermove', ev => {
+    const x = svgX(s1, ev); let kb = idx[0];
+    idx.forEach(k => { if (Math.abs(X1(hs[k]) - x) < Math.abs(X1(hs[kb]) - x)) kb = k; });
+    cross.setAttribute('x1', X1(hs[kb])); cross.setAttribute('x2', X1(hs[kb])); cross.setAttribute('visibility', 'visible');
+    dot1.setAttribute('cx', X1(hs[kb])); dot1.setAttribute('cy', Y1(C.rho[kb])); dot1.setAttribute('visibility', 'visible');
+    tipAt(tip1, s1, X1(hs[kb]), Y1(C.rho[kb]), '<b>' + hs[kb].toFixed(2) + ' km</b>: ' + C.rho[kb].toFixed(3) + ' all maps; ' +
+      C.maps[ST[i].k].rho[kb].toFixed(3) + ' at ' + D.frames[ST[i].k].label);
+  });
+  hit1.addEventListener('pointerleave', () => { tip1.hidden = true; cross.setAttribute('visibility', 'hidden'); dot1.setAttribute('visibility', 'hidden'); });
+  // chart 2: each map's best height against time
+  const bs = C.maps.map(p => p.best), [yr2, yt2] = span(Math.min(LY.height_km, ...bs) - 0.2, Math.max(LY.height_km, ...bs) + 0.2, 5);
+  const o2 = {W: 600, H: 250, m: [52, 14, 14, 36], x: [-0.5, C.maps.length - 0.5], y: yr2, yt: yt2,
+              yf: v => v.toFixed(1), xlab: 'time of the map (UTC)', ylab: 'best height (km)'};
+  const every = Math.max(1, Math.round(C.maps.length / 6));
+  o2.xt = C.maps.map((p, k) => k).filter(k => k % every === 0); o2.xf = k => C.maps[k].label;
+  const s2 = document.getElementById('ch2'), [X2, Y2] = axes(s2, o2), tip2 = document.getElementById('tip2');
+  mk('line', {x1: o2.m[0], x2: o2.W - o2.m[1], y1: Y2(LY.height_km), y2: Y2(LY.height_km), stroke: 'var(--acc)', 'stroke-width': 1.5, 'stroke-dasharray': '4 3'}, s2);
+  const ring = mk('circle', {r: 7, fill: 'none', stroke: 'var(--fg)', 'stroke-width': 1.5}, s2);
+  C.maps.forEach((p, k) => {
+    const c = mk('circle', {cx: X2(k), cy: Y2(p.best), r: 4.5, fill: 'var(--acc)', stroke: 'var(--bg)', 'stroke-width': 2, style: 'cursor:pointer'}, s2);
+    const hit = mk('circle', {cx: X2(k), cy: Y2(p.best), r: 11, fill: 'transparent', style: 'cursor:pointer'}, s2);
+    hit.addEventListener('pointerenter', () => tipAt(tip2, s2, X2(k), Y2(p.best), '<b>' + p.label + ' UTC</b>: ' + p.best.toFixed(2) + ' km'));
+    hit.addEventListener('pointerleave', () => { tip2.hidden = true; });
+    hit.addEventListener('click', () => show(D.frames[k].s));
+  });
+  markMap = k => {
+    cur.setAttribute('points', line(C.maps[k].rho));
+    ring.setAttribute('cx', X2(k)); ring.setAttribute('cy', Y2(C.maps[k].best));
+  };
+}
+// tiles (stereo/sky_tiles.py), the switch's third choice: D.tiles = {name, range, text, boxes: [[south, west, north, east], ...],
+// h: [map][box]: the tile's height (km), null where no two sites overlap in it; meas: [map][box]: 1 where the cameras measure
+// that height in a cell of the tile, else 0 (a faint label)}
+let drawTiles = () => {};
+if (D.tiles && D.layer) {
+  const TI = D.tiles, tileLayer = L.layerGroup().addTo(map);
+  document.getElementById('tilewrap').hidden = false;
+  document.getElementById('tilename').textContent = TI.name;
+  document.getElementById('tiletxt').innerHTML = TI.text;
+  document.getElementById('tiletxt').hidden = false;
+  let drawn = -1;
+  drawTiles = k => {
+    if (lay !== 2) { if (drawn >= 0) { tileLayer.clearLayers(); drawn = -1; } return; }
+    if (drawn === k) return;
+    tileLayer.clearLayers();
+    drawn = k;
+    TI.boxes.forEach((b, j) => {
+      const h = TI.h[k][j];
+      if (h === null) return;
+      L.rectangle([xy(b[0], b[1]), xy(b[2], b[3])], {color: '#fff', weight: 0.8, opacity: 0.45, fill: false, dashArray: '2 4', interactive: false}).addTo(tileLayer);
+      const faint = TI.meas && !TI.meas[k][j] ? ' style="opacity:0.45"' : '';
+      L.marker(xy((b[0] + b[2]) / 2, (b[1] + b[3]) / 2), {icon: L.divIcon({className: 'tileh', html: '<span' + faint + '>' + h.toFixed(2) + '</span>', iconSize: null}),
+        interactive: false, keyboard: false}).addTo(tileLayer);
+    });
+  };
+}
+// satellite pictures (sky_movie.py --goes, sky_page.py --goes): D.goes = {extent_lon_lat, products: [{key, label, sat}],
+// files: {key: [file of each map]}, scans: {sat: [scan start of each map]}}. The slider blends from the camera map (0) to the
+// satellite picture (100); the menu opens on true colour, or by night on the 10.3 um infrared.
+if (D.goes) {
+  const G = D.goes, GE = G.extent_lon_lat, satSel = document.getElementById('sat'), satInfo = document.getElementById('satinfo');
+  const blend = document.getElementById('satblend');
+  G.products.forEach(p => { const o = document.createElement('option'); o.value = p.key; o.textContent = p.label; satSel.appendChild(o); });
+  document.getElementById('satwrap').hidden = false;
+  let satKey = (G.products.find(p => /_true$/.test(p.key)) || G.products.find(p => /_ir$/.test(p.key)) || G.products[0]).key, satCur = null;
+  satSel.value = satKey;
+  const satOv = L.imageOverlay(G.files[satKey].find(u => u) || '', [xy(GE[2], GE[0]), xy(GE[3], GE[1])], {interactive: false, pane: 'sat', opacity: 0});
+  const loaded = {}, preload = key => { if (!loaded[key]) { loaded[key] = 1; G.files[key].forEach(u => { if (u) new Image().src = u; }); } };
+  showSat = k => {
+    const op = +blend.value / 100;
+    if (!op) { if (map.hasLayer(satOv)) map.removeLayer(satOv); satInfo.textContent = ''; return; }
+    const p = G.products.find(q => q.key === satKey), u = G.files[satKey][k];
+    if (u && u !== satCur) { satOv.setUrl(u); satCur = u; }
+    satOv.setOpacity(u ? op : 0);
+    if (!map.hasLayer(satOv)) satOv.addTo(map);
+    satInfo.textContent = u ? p.sat + ' scan ' + G.scans[p.sat][k] + ' UTC' : 'no ' + p.sat + ' picture for this map';
+  };
+  satSel.addEventListener('change', e => { satKey = e.target.value; if (+blend.value) preload(satKey); showSat(ST[i].k); });
+  blend.addEventListener('input', () => { if (+blend.value) preload(satKey); showSat(ST[i].k); });
+}
+if (D.layer && D.layer.start) {   // --start-layer: the page opens on the best-fit layer
+  const r = document.querySelector('input[name=layer][value="1"]');
+  r.checked = true;
+  r.dispatchEvent(new Event('change'));
+}
+show(0);
+});
+</script>
+</body>
+</html>
